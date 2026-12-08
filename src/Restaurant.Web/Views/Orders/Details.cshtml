@@ -1,0 +1,111 @@
+﻿@model OrderDto
+@{
+    var order = Model;
+    ViewData["Title"] = "Order " + order.OrderNumber;
+
+    // خطوات التتبع بالترتيب (ودي فعلاً تسلسل، فالترقيم هنا مقصود)
+    var steps = new[] { OrderStatus.Pending, OrderStatus.Preparing, OrderStatus.OutForDelivery, OrderStatus.Delivered };
+    var currentIndex = Array.IndexOf(steps, order.Status); // -1 لو الطلب اتلغى
+
+    var isStripe = order.PaymentMethod == PaymentMethod.Stripe;
+    var paidOnline = isStripe && order.PaymentStatus == PaymentStatus.Paid;
+    var needsPayment = isStripe && order.PaymentStatus != PaymentStatus.Paid && order.Status != OrderStatus.Cancelled;
+    var canCancel = order.Status == OrderStatus.Pending && !paidOnline;
+
+    // بترجع "hidden" لو الحالة الحالية مش من الحالات المذكورة. الـ JavaScript بيستخدم نفس القاعدة لما الحالة تتغير
+    string? Hidden(params OrderStatus[] statuses) => statuses.Contains(order.Status) ? null : "hidden";
+}
+
+<div class="container page">
+    <h1 class="page-title">Your order</h1>
+    <p class="order-meta">@order.OrderNumber, placed @order.CreatedAt.ToRestaurantTime()</p>
+
+    <section data-order-tracker data-order-id="@order.Id" data-status="@order.Status" aria-label="Order progress">
+        <p class="banner" data-visible-when="Cancelled" hidden="@Hidden(OrderStatus.Cancelled)">This order was cancelled.</p>
+
+        <ol class="tracker" data-visible-when="Pending Preparing OutForDelivery Delivered"
+            hidden="@Hidden(OrderStatus.Pending, OrderStatus.Preparing, OrderStatus.OutForDelivery, OrderStatus.Delivered)">
+            @for (var i = 0; i < steps.Length; i++)
+            {
+                var state = i < currentIndex ? "is-done" : i == currentIndex ? "is-current" : "";
+                <li class="tracker-step @state" data-step="@i" aria-current="@(i == currentIndex ? "step" : null)">@steps[i].ToLabel()</li>
+            }
+        </ol>
+
+        <p class="tracker-message" data-status-text>@order.Status.ToMessage()</p>
+        <p class="visually-hidden" role="status" aria-live="polite" data-status-live></p>
+    </section>
+
+    <div class="order-grid">
+        <div>
+            <h2 class="order-section-title">What you ordered</h2>
+            <ul class="order-lines">
+                @foreach (var item in order.Items)
+                {
+                    <li class="leader">
+                        <span>@item.Quantity &times; @item.ItemName</span>
+                        <span class="leader-dots" aria-hidden="true"></span>
+                        <span class="leader-price">@item.LineTotal.Egp()</span>
+                    </li>
+                }
+            </ul>
+
+            <div class="leader"><span>Subtotal</span><span class="leader-dots" aria-hidden="true"></span><span class="leader-price">@order.SubTotal.Egp()</span></div>
+            @if (order.DiscountAmount > 0)
+            {
+                <div class="leader receipt-discount"><span>Promo code</span><span class="leader-dots" aria-hidden="true"></span><span class="leader-price">&minus;@order.DiscountAmount.Egp()</span></div>
+            }
+            <div class="leader receipt-total"><span>Total</span><span class="leader-dots" aria-hidden="true"></span><span class="leader-price">@order.Total.Egp()</span></div>
+
+            @* بعد التسليم: رابط لتقييم كل طبق (بيظهر لما الحالة تبقى Delivered، حتى من غير ريفريش) *@
+            <div class="order-rate" data-visible-when="Delivered" hidden="@Hidden(OrderStatus.Delivered)">
+                <h2 class="order-section-title">How was it?</h2>
+                <ul class="order-lines">
+                    @foreach (var item in order.Items)
+                    {
+                        <li><a asp-controller="Menu" asp-action="Details" asp-route-id="@item.MenuItemId" asp-fragment="reviews">Review @item.ItemName</a></li>
+                    }
+                </ul>
+            </div>
+        </div>
+
+        <aside>
+            <h2 class="order-section-title">Delivery</h2>
+            <dl class="info-list">
+                <div><dt>Address</dt><dd>@order.DeliveryAddress</dd></div>
+                <div><dt>Mobile</dt><dd>@order.PhoneNumber</dd></div>
+                @if (!string.IsNullOrWhiteSpace(order.Notes))
+                {
+                    <div><dt>Notes</dt><dd>@order.Notes</dd></div>
+                }
+                <div><dt>Payment</dt><dd>@order.PaymentSummary()</dd></div>
+            </dl>
+
+            <div class="order-actions">
+                @if (needsPayment)
+                {
+                    <form asp-controller="Payment" asp-action="Pay" method="post">
+                        <input type="hidden" name="id" value="@order.Id" />
+                        <button type="submit" class="btn btn-saffron btn-lg w-100">Pay @order.Total.Egp() by card</button>
+                    </form>
+                }
+
+                @if (canCancel)
+                {
+                    <form asp-action="Cancel" asp-route-id="@order.Id" method="post" data-confirm="Cancel this order?" data-visible-when="Pending" hidden="@Hidden(OrderStatus.Pending)">
+                        <button type="submit" class="btn btn-ghost-ink w-100">Cancel order</button>
+                    </form>
+                }
+                else if (paidOnline && order.Status == OrderStatus.Pending)
+                {
+                    <p class="form-text">This order is paid. To cancel it, please contact the restaurant so we can refund you.</p>
+                }
+            </div>
+        </aside>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/lib/signalr/dist/browser/signalr.min.js"></script>
+    <script src="~/js/order-tracking.js" asp-append-version="true"></script>
+}

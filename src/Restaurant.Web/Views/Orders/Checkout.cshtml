@@ -1,0 +1,95 @@
+﻿@model CheckoutViewModel
+@{
+    ViewData["Title"] = "Checkout";
+    var form = Model.Form;
+}
+
+<div class="container page">
+    <h1 class="page-title">Checkout</h1>
+    <p class="auth-sub">Two things left: where to bring it, and how you'd like to pay.</p>
+
+    @* التحقق هنا بـ HTML5 (required وpattern) للرد الفوري، والسيرفر بيتحقق تاني بنفس القواعد دايماً *@
+    <form asp-action="Checkout" method="post" class="checkout-grid" data-checkout>
+        <div class="checkout-fields">
+            <div asp-validation-summary="ModelOnly" role="alert"></div>
+
+            <div class="field">
+                <label asp-for="Form.DeliveryAddress" class="form-label">Delivery address</label>
+                <textarea asp-for="Form.DeliveryAddress" class="form-control" rows="3" maxlength="300" required autocomplete="street-address"></textarea>
+                <span asp-validation-for="Form.DeliveryAddress" class="field-error"></span>
+            </div>
+
+            <div class="field">
+                <label asp-for="Form.PhoneNumber" class="form-label">Mobile number</label>
+                <input asp-for="Form.PhoneNumber" class="form-control" type="tel" inputmode="tel" required
+                       pattern="(\+20|0)?1[0125][0-9]{8}" title="An Egyptian mobile number, for example 01012345678" autocomplete="tel" />
+                <span asp-validation-for="Form.PhoneNumber" class="field-error"></span>
+            </div>
+
+            <div class="field">
+                <label asp-for="Form.Notes" class="form-label">Notes for the kitchen or driver (optional)</label>
+                <textarea asp-for="Form.Notes" class="form-control" rows="2" maxlength="500"></textarea>
+                <span asp-validation-for="Form.Notes" class="field-error"></span>
+            </div>
+
+            <fieldset>
+                <legend>Payment</legend>
+                <label class="choice">
+                    <input type="radio" asp-for="Form.PaymentMethod" value="CashOnDelivery" />
+                    <span><strong>Cash on delivery</strong><small>Pay the driver when your order arrives.</small></span>
+                </label>
+                <label class="choice @(Model.OnlinePaymentEnabled ? "" : "is-disabled")">
+                    <input type="radio" asp-for="Form.PaymentMethod" value="Stripe" disabled="@(!Model.OnlinePaymentEnabled)" />
+                    <span>
+                        <strong>Pay by card</strong>
+                        <small>@(Model.OnlinePaymentEnabled ? "You'll continue to Stripe's secure payment page." : "Card payment isn't available right now.")</small>
+                    </span>
+                </label>
+                <span asp-validation-for="Form.PaymentMethod" class="field-error"></span>
+            </fieldset>
+
+            <div class="field">
+                <label asp-for="Form.PromoCode" class="form-label">Promo code (optional)</label>
+                <div class="promo">
+                    <input asp-for="Form.PromoCode" class="form-control" maxlength="50" autocomplete="off" data-promo-input />
+                    <button type="button" class="btn btn-ink" data-promo-apply data-url="@Url.Action("ApplyPromo")">Apply</button>
+                </div>
+                <p class="form-text mb-0" data-promo-message role="status" aria-live="polite"></p>
+                <span asp-validation-for="Form.PromoCode" class="field-error"></span>
+            </div>
+        </div>
+
+        <aside class="receipt" aria-labelledby="receipt-title">
+            <h2 class="receipt-title" id="receipt-title">Your order</h2>
+            <ul class="receipt-lines">
+                @foreach (var line in Model.Cart.Items)
+                {
+                    <li class="leader">
+                        <span>@line.Quantity &times; @line.Name</span>
+                        <span class="leader-dots" aria-hidden="true"></span>
+                        <span class="leader-price">@line.LineTotal.Egp()</span>
+                    </li>
+                }
+            </ul>
+            <div class="leader">
+                <span>Subtotal</span><span class="leader-dots" aria-hidden="true"></span><span class="leader-price">@Model.Cart.Total.Egp()</span>
+            </div>
+            <div class="leader receipt-discount" data-discount-row hidden>
+                <span>Promo code</span><span class="leader-dots" aria-hidden="true"></span><span class="leader-price" data-discount></span>
+            </div>
+            <div class="leader receipt-total">
+                <span>Total</span><span class="leader-dots" aria-hidden="true"></span>
+                <span class="leader-price" data-total data-original="@Model.Cart.Total.Egp()">@Model.Cart.Total.Egp()</span>
+            </div>
+            <p class="receipt-note" data-card-hint hidden>You'll pay on Stripe's page, then come straight back here.</p>
+            <button type="submit" class="btn btn-saffron btn-lg w-100 mt-3" data-submit>
+                <span data-submit-label>Place order</span>
+            </button>
+            <a class="receipt-back" asp-controller="Cart" asp-action="Index">Back to cart</a>
+        </aside>
+    </form>
+</div>
+
+@section Scripts {
+    <script src="~/js/checkout.js" asp-append-version="true"></script>
+}

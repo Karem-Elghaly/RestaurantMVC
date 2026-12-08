@@ -1,0 +1,88 @@
+@model UsersIndexViewModel
+@{
+    ViewData["Title"] = "Users";
+    var returnUrl = Context.Request.Path + Context.Request.QueryString;
+
+    var pager = new PagerViewModel(Model.PageNumber, Model.TotalPages,
+        p => Url.Action("Index", new { area = "Admin", q = Model.Search, page = p }) ?? "#");
+}
+
+<div class="admin-head">
+    <h1 class="admin-title">Users</h1>
+    <p class="muted mb-0">@Model.TotalCount @(Model.TotalCount == 1 ? "account" : "accounts")</p>
+</div>
+
+<p class="muted">Admins manage everything. Staff handle orders and bookings. Customers can order and book. Role and access changes apply within a minute.</p>
+
+<form asp-action="Index" method="get" class="menu-tools" role="search">
+    <div class="menu-tools-search">
+        <label for="q" class="visually-hidden">Search users</label>
+        <input id="q" name="q" type="search" class="form-control" placeholder="Search by name or email" value="@Model.Search" maxlength="100" />
+    </div>
+    <button type="submit" class="btn btn-ink">Search</button>
+</form>
+
+@if (Model.Users.Count == 0)
+{
+    <p class="muted mt-4">No users match that search.</p>
+}
+else
+{
+    <div class="table-wrap">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th scope="col">Name</th>
+                    <th scope="col">Role</th>
+                    <th scope="col">Joined</th>
+                    <th scope="col">Access</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var user in Model.Users)
+                {
+                    <tr>
+                        <td><strong>@user.FullName</strong><br /><span class="muted">@user.Email</span></td>
+                        <td>
+                            @if (user.IsCurrentUser)
+                            {
+                                <span>@user.Role <span class="muted">(you)</span></span>
+                            }
+                            else
+                            {
+                                <form asp-action="ChangeRole" method="post" class="role-form" data-confirm="Change the role of @user.FullName?">
+                                    <input type="hidden" name="id" value="@user.Id" />
+                                    <input type="hidden" name="returnUrl" value="@returnUrl" />
+                                    <label class="visually-hidden" for="role-@user.Id">Role for @user.FullName</label>
+                                    <select id="role-@user.Id" name="role" class="form-select form-select-sm">
+                                        @foreach (var role in Model.Roles)
+                                        {
+                                            <option value="@role" selected="@(role == user.Role)">@role</option>
+                                        }
+                                    </select>
+                                    <button type="submit" class="btn btn-ink btn-sm">Save</button>
+                                </form>
+                            }
+                        </td>
+                        <td>@user.CreatedAt.ToString("d MMM yyyy")</td>
+                        <td>
+                            <div class="row-actions" style="justify-content:flex-start">
+                                <span class="pill @(user.IsLocked ? "pill-off" : "pill-on")">@(user.IsDisabled ? "Disabled" : user.IsLocked ? "Locked for now" : "Active")</span>
+                                @if (!user.IsCurrentUser && user.Role != "Admin")
+                                {
+                                    <form asp-action="ToggleAccess" method="post" data-confirm="@(user.IsLocked ? "Let this person sign in again?" : "Disable this account? They'll be signed out.")">
+                                        <input type="hidden" name="id" value="@user.Id" />
+                                        <input type="hidden" name="returnUrl" value="@returnUrl" />
+                                        <button type="submit" class="btn @(user.IsLocked ? "btn-ink" : "btn-danger-soft") btn-sm">@(user.IsLocked ? "Enable" : "Disable")</button>
+                                    </form>
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <partial name="_Pager" model="pager" />
+}

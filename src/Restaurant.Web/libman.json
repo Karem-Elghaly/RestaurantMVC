@@ -1,0 +1,20 @@
+{
+  "version": "3.0",
+  "defaultProvider": "jsdelivr",
+  "libraries": [
+    {
+      "library": "@microsoft/signalr@8.0.7",
+      "destination": "wwwroot/lib/signalr",
+      "files": [
+        "dist/browser/signalr.min.js"
+      ]
+    },
+    {
+      "library": "chart.js@4.4.7",
+      "destination": "wwwroot/lib/chartjs",
+      "files": [
+        "dist/chart.umd.js"
+      ]
+    }
+  ]
+}

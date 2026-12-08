@@ -1,0 +1,63 @@
+﻿@model IReadOnlyList<PromoCodeDto>
+@{
+    ViewData["Title"] = "Promo codes";
+    var now = DateTime.UtcNow;
+}
+
+<div class="admin-head">
+    <h1 class="admin-title">Promo codes</h1>
+    <a class="btn btn-saffron" asp-action="Create">Add a code</a>
+</div>
+
+@if (Model.Count == 0)
+{
+    <p class="muted">No promo codes yet. Add one and customers can use it at checkout.</p>
+}
+else
+{
+    <div class="table-wrap">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th scope="col">Code</th>
+                    <th scope="col" class="num">Discount</th>
+                    <th scope="col">Valid until</th>
+                    <th scope="col" class="num">Used</th>
+                    <th scope="col">Status</th>
+                    <th scope="col"><span class="visually-hidden">Actions</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var promo in Model)
+                {
+                    // الحالة الفعلية للكود بنفس قواعد الـ Checkout
+                    var status = !promo.IsActive ? "Off"
+                    : promo.ExpiryDate <= now ? "Expired"
+                    : promo.UsedCount >= promo.MaxUsage ? "Used up"
+                    : "Active";
+
+                    <tr>
+                        <td><a class="row-link" asp-action="Edit" asp-route-id="@promo.Id">@promo.Code</a></td>
+                        <td class="num">@promo.DiscountPercent.ToString("0.##")%</td>
+                        <td>@promo.ExpiryDate.ToString("d MMM yyyy")</td>
+                        <td class="num">@promo.UsedCount of @promo.MaxUsage</td>
+                        <td><span class="pill @(status == "Active" ? "pill-on" : "pill-off")">@status</span></td>
+                        <td>
+                            <div class="row-actions">
+                                <form asp-action="Toggle" method="post">
+                                    <input type="hidden" name="id" value="@promo.Id" />
+                                    <button type="submit" class="btn btn-ghost-ink btn-sm">@(promo.IsActive ? "Turn off" : "Turn on")</button>
+                                </form>
+                                <a class="btn btn-ink btn-sm" asp-action="Edit" asp-route-id="@promo.Id">Edit</a>
+                                <form asp-action="Delete" method="post" data-confirm="Remove the code @promo.Code?">
+                                    <input type="hidden" name="id" value="@promo.Id" />
+                                    <button type="submit" class="btn btn-danger-soft btn-sm">Remove</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

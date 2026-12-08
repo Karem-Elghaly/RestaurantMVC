@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Restaurant.Application/Restaurant.Application.csproj" />
+    <Project Path="src/Restaurant.Domain/Restaurant.Domain.csproj" />
+    <Project Path="src/Restaurant.Infrastructure/Restaurant.Infrastructure.csproj" />
+    <Project Path="src/Restaurant.Web/Restaurant.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Restaurant.Tests/Restaurant.Tests.csproj" />
+  </Folder>
+</Solution>

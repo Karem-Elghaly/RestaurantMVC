@@ -1,0 +1,92 @@
+﻿@model HomeViewModel
+@{
+    ViewData["Title"] = "Seafood, pasta and grill";
+}
+
+@* ===== Hero: العنوان على الشمال، ولوحة المنيو الحقيقية على اليمين ===== *@
+<section class="hero">
+    <div class="container hero-grid">
+        <div>
+            <h1 class="hero-title">Dinner, unhurried.</h1>
+            <p class="hero-lead">Seafood, handmade pasta, wood-fired pizza and the grill. Order for delivery, or book a table and take your time.</p>
+            <div class="hero-actions">
+                <a class="btn btn-saffron btn-lg" asp-controller="Menu" asp-action="Index">Order for delivery</a>
+                <a class="btn btn-ghost btn-lg" asp-controller="Reservations" asp-action="Create">Book a table</a>
+            </div>
+        </div>
+
+        <aside class="board" aria-labelledby="board-title">
+            <h2 class="board-title" id="board-title">Guest favorites</h2>
+            @if (Model.PopularItems.Any())
+            {
+                <ul class="board-list">
+                    @foreach (var (item, i) in Model.PopularItems.Select((x, i) => (x, i)))
+                    {
+                        <li>
+                            @* --i بتتحول لتأخير بسيط في الحركة، فكل طبق يظهر بعد اللي قبله *@
+                            <a class="board-line" style="--i:@(i)" asp-controller="Menu" asp-action="Details" asp-route-id="@item.Id">
+                                <span class="leader">
+                                    <span class="leader-name">@item.Name</span>
+                                    @if (item.ReviewsCount > 0)
+                                    {
+                                        <span class="leader-meta">&#9733; @item.AverageRating.ToString("0.0")</span>
+                                    }
+                                    <span class="leader-dots" aria-hidden="true"></span>
+                                    <span class="leader-price">@item.Price.Egp()</span>
+                                </span>
+                            </a>
+                        </li>
+                    }
+                </ul>
+            }
+            else
+            {
+                <p class="board-empty">The menu is being updated. Check back shortly.</p>
+            }
+        </aside>
+    </div>
+</section>
+
+@* ===== الأقسام ===== *@
+<section class="section">
+    <div class="container">
+        <h2 class="section-title">The menu, by course</h2>
+        <p class="section-lead">Pick a course to see every dish, with ingredients and reviews.</p>
+
+        @if (Model.Categories.Any())
+        {
+            <ul class="course-list">
+                @foreach (var category in Model.Categories)
+                {
+                    <li>
+                        <a class="course-link" asp-controller="Menu" asp-action="Index" asp-route-categoryId="@category.Id">
+                            <span class="course-name">@category.Name</span>
+                            <span class="course-desc">@category.Description</span>
+                            <span class="course-count">@category.ItemsCount @(category.ItemsCount == 1 ? "dish" : "dishes")</span>
+                        </a>
+                    </li>
+                }
+            </ul>
+        }
+        else
+        {
+            <p class="section-lead">No courses yet. Add one from the admin dashboard.</p>
+        }
+    </div>
+</section>
+
+@* ===== الحجز ===== *@
+<section class="band">
+    <div class="container band-grid">
+        <div>
+            <h2 class="band-title">Dining in?</h2>
+            <p class="band-text">Tell us when and how many of you are coming. We pick the right table and confirm your booking shortly.</p>
+            <a class="btn btn-saffron btn-lg" asp-controller="Reservations" asp-action="Create">Reserve a table</a>
+        </div>
+        <dl class="facts">
+            <div><dt>Open daily</dt><dd>12:00 to midnight</dd></div>
+            <div><dt>Last booking</dt><dd>22:00</dd></div>
+            <div><dt>Book ahead</dt><dd>Up to 60 days</dd></div>
+        </dl>
+    </div>
+</section>

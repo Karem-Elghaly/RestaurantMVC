@@ -1,0 +1,124 @@
+﻿@model MenuDetailsViewModel
+@using System.Globalization
+@{
+    var item = Model.Item;
+    ViewData["Title"] = item.Name;
+    var hasPhoto = !string.IsNullOrEmpty(item.ImageUrl);
+}
+
+<div class="container page">
+    <ol class="crumbs" aria-label="Breadcrumb">
+        <li><a asp-action="Index">Menu</a></li>
+        <li><a asp-action="Index" asp-route-categoryId="@item.CategoryId">@item.CategoryName</a></li>
+    </ol>
+
+    <div class="detail @(hasPhoto ? "detail-with-photo" : "")">
+        <div class="detail-main">
+            <h1 class="detail-title">@item.Name</h1>
+            <p class="detail-price">@item.Price.Egp()</p>
+
+            @if (item.ReviewsCount > 0)
+            {
+                <p class="detail-rating">
+                    <span aria-hidden="true">&#9733;</span> @item.AverageRating.ToString("0.0") out of 5, from
+                    <a href="#reviews">@item.ReviewsCount @(item.ReviewsCount == 1 ? "review" : "reviews")</a>
+                </p>
+            }
+
+            <p class="detail-desc">@item.Description</p>
+
+            @if (!string.IsNullOrWhiteSpace(item.Ingredients))
+            {
+                <h2 class="detail-sub">Made with</h2>
+                <p>@item.Ingredients</p>
+            }
+
+            <div class="detail-actions">
+                @if (item.IsAvailable)
+                {
+                    <form asp-controller="Cart" asp-action="Add" method="post" data-ajax="add" class="detail-add">
+                        <input type="hidden" name="menuItemId" value="@item.Id" />
+                        <input type="hidden" name="returnUrl" value="@(Context.Request.Path + Context.Request.QueryString)" />
+                        <label for="qty" class="visually-hidden">Quantity</label>
+                        <input id="qty" name="quantity" type="number" class="form-control qty-input" min="1" max="20" value="1" inputmode="numeric" />
+                        <button type="submit" class="btn btn-saffron btn-lg">Add to cart</button>
+                    </form>
+                }
+                else
+                {
+                    <p class="dish-unavailable">Unavailable today</p>
+                }
+                <partial name="_FavoriteButton" model="new FavoriteButtonModel(item.Id, item.Name, item.IsFavorite)" />
+            </div>
+        </div>
+
+        @if (hasPhoto)
+        {
+            <img class="detail-photo" src="@item.ImageUrl" alt="@item.Name" />
+        }
+    </div>
+
+    <section class="reviews" id="reviews" aria-labelledby="reviews-title">
+        <h2 class="section-title" id="reviews-title">Reviews</h2>
+
+        @if (Model.Reviews.Any())
+        {
+            <ul class="review-list">
+                @foreach (var review in Model.Reviews)
+                {
+                    <li class="review">
+                        <p class="review-head">
+                            <strong>@review.UserName</strong>
+                            <span class="stars" aria-hidden="true">@(new string('★', review.Rating))@(new string('☆', 5 - review.Rating))</span>
+                            <span class="visually-hidden">@review.Rating out of 5 stars</span>
+                            <span class="review-date">@review.CreatedAt.ToString("d MMM yyyy", CultureInfo.InvariantCulture)</span>
+                        </p>
+                        @if (!string.IsNullOrWhiteSpace(review.Comment))
+                        {
+                            <p class="review-text">@review.Comment</p>
+                        }
+                    </li>
+                }
+            </ul>
+        }
+        else
+        {
+            <p class="section-lead">No reviews yet.</p>
+        }
+
+        @if (Model.CanReview)
+        {
+            <form asp-controller="Reviews" asp-action="Create" method="post" class="review-form">
+                <h3 class="detail-sub">Rate this dish</h3>
+                <input type="hidden" name="MenuItemId" value="@item.Id" />
+
+                <fieldset class="rating-input">
+                    <legend class="form-label">Your rating</legend>
+                    @* النجوم بترتيب عكسي في الـ HTML (5 لـ 1) وبـ CSS بتتعرض 1 لـ 5، عشان اختيار نجمة يلوّن اللي قبلها *@
+                    <div class="stars-input">
+                        @for (var i = 5; i >= 1; i--)
+                        {
+                            <input type="radio" name="Rating" id="rating-@i" value="@i" required />
+                            <label for="rating-@i"><span class="visually-hidden">@i @(i == 1 ? "star" : "stars")</span><span aria-hidden="true">&#9733;</span></label>
+                        }
+                    </div>
+                </fieldset>
+
+                <div class="field">
+                    <label for="review-comment" class="form-label">Comment (optional)</label>
+                    <textarea id="review-comment" name="Comment" class="form-control" rows="3" maxlength="1000"></textarea>
+                </div>
+
+                <button type="submit" class="btn btn-ink">Post review</button>
+            </form>
+        }
+        else if (User.Identity?.IsAuthenticated != true)
+        {
+            <p class="form-text"><a asp-controller="Account" asp-action="Login" asp-route-returnUrl="@(Context.Request.Path + "#reviews")">Sign in</a> to review dishes you've ordered.</p>
+        }
+        else
+        {
+            <p class="form-text">You can review a dish once, after an order that includes it has been delivered.</p>
+        }
+    </section>
+</div>

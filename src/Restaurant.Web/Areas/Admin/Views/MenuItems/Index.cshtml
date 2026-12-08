@@ -1,0 +1,98 @@
+﻿@model MenuItemsIndexViewModel
+@{
+    ViewData["Title"] = "Menu";
+    var items = Model.Items;
+    var returnUrl = Context.Request.Path + Context.Request.QueryString; // بنرجع لنفس الصفحة بعد أي إجراء
+
+    var pager = new PagerViewModel(items.PageNumber, items.TotalPages,
+        p => Url.Action("Index", new { area = "Admin", q = Model.Search, categoryId = Model.CategoryId, page = p }) ?? "#");
+}
+
+<div class="admin-head">
+    <h1 class="admin-title">Menu</h1>
+    <a class="btn btn-saffron" asp-action="Create">Add a dish</a>
+</div>
+
+<form asp-action="Index" method="get" class="menu-tools" role="search">
+    <div class="menu-tools-search">
+        <label for="q" class="visually-hidden">Search dishes</label>
+        <input id="q" name="q" type="search" class="form-control" placeholder="Search by name or description" value="@Model.Search" maxlength="100" />
+    </div>
+    <div class="menu-tools-sort">
+        <label for="categoryId" class="visually-hidden">Course</label>
+        <select id="categoryId" name="categoryId" class="form-select">
+            <option value="">All courses</option>
+            @foreach (var category in Model.Categories)
+            {
+                <option value="@category.Id" selected="@(Model.CategoryId == category.Id)">@category.Name</option>
+            }
+        </select>
+    </div>
+    <button type="submit" class="btn btn-ink">Filter</button>
+</form>
+
+@if (!items.Items.Any())
+{
+    <p class="muted mt-4">No dishes found.</p>
+}
+else
+{
+    <div class="table-wrap">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th scope="col">Dish</th>
+                    <th scope="col">Course</th>
+                    <th scope="col" class="num">Price</th>
+                    <th scope="col">Availability</th>
+                    <th scope="col"><span class="visually-hidden">Actions</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in items.Items)
+                {
+                    <tr>
+                        <td>
+                            <div class="cell-name">
+                                @if (!string.IsNullOrEmpty(item.ImageUrl))
+                                {
+                                    <img class="thumb-sm" src="@item.ImageUrl" alt="" loading="lazy" width="44" height="44" />
+                                }
+                                else
+                                {
+                                    <span class="thumb-empty" aria-hidden="true"></span>
+                                }
+                                <a class="row-link" asp-action="Edit" asp-route-id="@item.Id">@item.Name</a>
+                            </div>
+                        </td>
+                        <td>@item.CategoryName</td>
+                        <td class="num">@item.Price.Egp()</td>
+                        <td>
+                            @* الزرار نفسه بيقول الحالة الحالية وبيعكسها *@
+                            <form asp-action="ToggleAvailability" method="post">
+                                <input type="hidden" name="id" value="@item.Id" />
+                                <input type="hidden" name="returnUrl" value="@returnUrl" />
+                                <button type="submit" class="pill @(item.IsAvailable ? "pill-on" : "pill-off")"
+                                        title="@(item.IsAvailable ? "Mark as unavailable" : "Mark as available")">
+                                    @(item.IsAvailable ? "Available" : "Unavailable")
+                                </button>
+                            </form>
+                        </td>
+                        <td>
+                            <div class="row-actions">
+                                <a class="btn btn-ink btn-sm" asp-action="Edit" asp-route-id="@item.Id">Edit</a>
+                                <form asp-action="Delete" method="post" data-confirm="Remove '@item.Name' from the menu? Past orders keep it.">
+                                    <input type="hidden" name="id" value="@item.Id" />
+                                    <input type="hidden" name="returnUrl" value="@returnUrl" />
+                                    <button type="submit" class="btn btn-danger-soft btn-sm">Remove</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <partial name="_Pager" model="pager" />
+}

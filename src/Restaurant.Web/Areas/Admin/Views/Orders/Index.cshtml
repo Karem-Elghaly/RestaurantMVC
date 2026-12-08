@@ -1,0 +1,72 @@
+﻿@model AdminOrdersViewModel
+@{
+    ViewData["Title"] = "Orders";
+    var orders = Model.Orders;
+
+    // تابات الفلتر. Value = null معناها "الكل"
+    var tabs = new (OrderStatus? Value, string Label)[]
+    {
+        (null, "All"),
+        (OrderStatus.Pending, "Received"),
+        (OrderStatus.Preparing, "Preparing"),
+        (OrderStatus.OutForDelivery, "On its way"),
+        (OrderStatus.Delivered, "Delivered"),
+        (OrderStatus.Cancelled, "Cancelled")
+    };
+
+    var pager = new PagerViewModel(orders.PageNumber, orders.TotalPages,
+        p => Url.Action("Index", new { area = "Admin", status = Model.Status, page = p }) ?? "#");
+}
+
+<div class="admin-head"><h1 class="admin-title">Orders</h1></div>
+
+@* بيظهر بس لما SignalR يبلّغنا بطلب جديد *@
+<p class="banner banner-info" role="status" data-new-orders hidden>
+    New orders have arrived. <a href="@(Context.Request.Path + Context.Request.QueryString)">Refresh the list</a>
+</p>
+
+<nav class="course-tabs" aria-label="Order status">
+    @foreach (var tab in tabs)
+    {
+        var isActive = Model.Status == tab.Value;
+        <a class="course-tab @(isActive ? "active" : "")" aria-current="@(isActive ? "page" : null)"
+           asp-action="Index" asp-route-status="@tab.Value">@tab.Label</a>
+    }
+</nav>
+
+@if (!orders.Items.Any())
+{
+    <p class="muted mt-4">No orders here yet.</p>
+}
+else
+{
+    <div class="table-wrap mt-3">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th scope="col">Order</th>
+                    <th scope="col">Placed</th>
+                    <th scope="col" class="num">Items</th>
+                    <th scope="col">Payment</th>
+                    <th scope="col" class="num">Total</th>
+                    <th scope="col">Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var order in orders.Items)
+                {
+                    <tr>
+                        <td><a class="row-link" asp-action="Details" asp-route-id="@order.Id">@order.OrderNumber</a></td>
+                        <td>@order.CreatedAt.ToRestaurantTime()</td>
+                        <td class="num">@order.Items.Sum(i => i.Quantity)</td>
+                        <td>@order.PaymentSummary()</td>
+                        <td class="num">@order.Total.Egp()</td>
+                        <td><span class="status status-@order.Status">@order.Status.ToLabel()</span></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <partial name="_Pager" model="pager" />
+}

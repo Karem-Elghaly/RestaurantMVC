@@ -1,0 +1,92 @@
+﻿@model MenuIndexViewModel
+@{
+    ViewData["Title"] = "Menu";
+    var items = Model.Items;
+
+    // لو مفيش بحث ولا فلتر ولا ترتيب، بنعرض الأطباق مجمّعة تحت عناوين الأقسام زي المنيو المطبوع
+    var grouped = !Model.HasFilters && string.IsNullOrEmpty(Model.Sort);
+    IEnumerable<IGrouping<string, MenuItemDto>> groups = grouped
+        ? items.Items.GroupBy(i => i.CategoryName)
+        : items.Items.GroupBy(i => string.Empty); // مجموعة واحدة بدون عنوان
+
+    // دالة بتبني رابط أي صفحة مع الحفاظ على البحث والفلتر والترتيب
+    var pager = new PagerViewModel(items.PageNumber, items.TotalPages,
+        p => Url.Action("Index", new { q = Model.Search, categoryId = Model.CategoryId, sort = Model.Sort, page = p }) ?? "#");
+
+    var sortOptions = new[]
+    {
+        (Value: "", Label: "Menu order"),
+        (Value: "rating", Label: "Top rated"),
+        (Value: "price_asc", Label: "Price, low to high"),
+        (Value: "price_desc", Label: "Price, high to low"),
+        (Value: "newest", Label: "Newest")
+    };
+}
+
+<div class="container page">
+    <h1 class="page-title">The menu</h1>
+    <p class="section-lead">@items.TotalCount @(items.TotalCount == 1 ? "dish" : "dishes")@(Model.HasFilters ? " match your search" : "")</p>
+
+    @* البحث والترتيب: GET عشان الرابط يتشارك ويشتغل زرار الرجوع *@
+    <form asp-action="Index" method="get" class="menu-tools" role="search">
+        @if (Model.CategoryId.HasValue)
+        {
+            <input type="hidden" name="categoryId" value="@Model.CategoryId" />
+        }
+        <div class="menu-tools-search">
+            <label for="menu-q" class="visually-hidden">Search dishes</label>
+            <input id="menu-q" name="q" type="search" class="form-control" placeholder="Search dishes or ingredients" value="@Model.Search" maxlength="100" />
+        </div>
+        <div class="menu-tools-sort">
+            <label for="menu-sort" class="visually-hidden">Sort dishes</label>
+            <select id="menu-sort" name="sort" class="form-select">
+                @foreach (var option in sortOptions)
+                {
+                    <option value="@option.Value" selected="@((Model.Sort ?? "") == option.Value)">@option.Label</option>
+                }
+            </select>
+        </div>
+        <button type="submit" class="btn btn-ink">Search</button>
+    </form>
+
+    @* تابات الأقسام: الحالي معلّم بخط زعفراني (زي القائمة الرئيسية) *@
+    <nav class="course-tabs" aria-label="Courses">
+        <a class="course-tab @(Model.CategoryId is null ? "active" : "")" aria-current="@(Model.CategoryId is null ? "page" : null)"
+           asp-action="Index" asp-route-q="@Model.Search" asp-route-sort="@Model.Sort">All</a>
+        @foreach (var category in Model.Categories)
+        {
+            var isActive = Model.CategoryId == category.Id;
+            <a class="course-tab @(isActive ? "active" : "")" aria-current="@(isActive ? "page" : null)"
+               asp-action="Index" asp-route-categoryId="@category.Id" asp-route-q="@Model.Search" asp-route-sort="@Model.Sort">@category.Name</a>
+        }
+    </nav>
+
+    @if (!items.Items.Any())
+    {
+        <div class="empty">
+            <p class="section-lead">@(Model.HasFilters ? "No dishes match that search. Try a different word, or clear the filters." : "The menu is being updated. Check back shortly.")</p>
+            @if (Model.HasFilters)
+            {
+                <a class="btn btn-ink" asp-action="Index">Clear filters</a>
+            }
+        </div>
+    }
+    else
+    {
+        foreach (var group in groups)
+        {
+            if (group.Key.Length > 0)
+            {
+                <h2 class="course-heading">@group.Key</h2>
+            }
+            <ul class="dish-list">
+                @foreach (var dish in group)
+                {
+                    <partial name="_MenuItemRow" model="dish" />
+                }
+            </ul>
+        }
+
+        <partial name="_Pager" model="pager" />
+    }
+</div>

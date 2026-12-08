@@ -1,0 +1,11 @@
+@model HttpErrorViewModel
+@{
+    ViewData["Title"] = Model.Title;
+}
+
+<section class="container notfound">
+    <h1 class="notfound-title">@Model.Title</h1>
+    <p class="notfound-text">@Model.Message</p>
+    <a class="btn btn-saffron btn-lg" asp-controller="Home" asp-action="Index">Back to home</a>
+    <p class="notfound-code">Error @Model.Code</p>
+</section>

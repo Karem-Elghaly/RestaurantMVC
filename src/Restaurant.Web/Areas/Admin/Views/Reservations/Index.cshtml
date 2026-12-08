@@ -1,0 +1,48 @@
+@model AdminReservationsViewModel
+@{
+    ViewData["Title"] = "Reservations";
+
+    var tabs = new (ReservationStatus? Value, string Label)[]
+    {
+        (null, "All"),
+        (ReservationStatus.Pending, "Waiting"),
+        (ReservationStatus.Confirmed, "Confirmed"),
+        (ReservationStatus.Rejected, "Declined"),
+        (ReservationStatus.Cancelled, "Cancelled")
+    };
+}
+
+<div class="admin-head"><h1 class="admin-title">Reservations</h1></div>
+
+<nav class="course-tabs" aria-label="Booking status">
+    @foreach (var tab in tabs)
+    {
+        var isActive = Model.Status == tab.Value;
+        <a class="course-tab @(isActive ? "active" : "")" aria-current="@(isActive ? "page" : null)"
+           asp-action="Index" asp-route-status="@tab.Value">@tab.Label</a>
+    }
+</nav>
+
+<h2 class="admin-section">Upcoming</h2>
+@if (Model.Upcoming.Count == 0)
+{
+    <p class="muted">No upcoming bookings here.</p>
+}
+else
+{
+    <partial name="_ReservationTable" model="Model.Upcoming" />
+}
+
+<h2 class="admin-section">Earlier</h2>
+@if (Model.Past.Count == 0)
+{
+    <p class="muted">No earlier bookings here.</p>
+}
+else
+{
+    <partial name="_ReservationTable" model="Model.Past" />
+    @if (Model.PastTotal > Model.Past.Count)
+    {
+        <p class="muted mt-2">Showing the latest @Model.Past.Count of @Model.PastTotal earlier bookings.</p>
+    }
+}

@@ -1,0 +1,44 @@
+﻿@model MenuItemDto
+@* صف طبق واحد: الاسم ...... السعر، وتحته الوصف، وتحته التقييم والأزرار *@
+<li class="dish @(Model.IsAvailable ? "" : "dish-off")" data-dish>
+    @if (!string.IsNullOrEmpty(Model.ImageUrl))
+    {
+        <img class="dish-thumb" src="@Model.ImageUrl" alt="" loading="lazy" width="96" height="96" />
+    }
+    <div class="dish-body">
+        <a class="dish-link" asp-controller="Menu" asp-action="Details" asp-route-id="@Model.Id">
+            <span class="leader">
+                <span class="leader-name">@Model.Name</span>
+                <span class="leader-dots" aria-hidden="true"></span>
+                <span class="leader-price">@Model.Price.Egp()</span>
+            </span>
+        </a>
+        <p class="dish-desc">@Model.Description</p>
+
+        <div class="dish-foot">
+            @if (Model.ReviewsCount > 0)
+            {
+                <span class="dish-rating"><span aria-hidden="true">&#9733;</span> @Model.AverageRating.ToString("0.0") <span class="visually-hidden">out of 5,</span> (@Model.ReviewsCount)</span>
+            }
+
+            <div class="dish-actions">
+                <partial name="_FavoriteButton" model="new FavoriteButtonModel(Model.Id, Model.Name, Model.IsFavorite)" />
+
+                @if (Model.IsAvailable)
+                {
+                    @* الفورم بيشتغل لوحده من غير JavaScript، ولو الـ JS شغال بيعترضه ويبعته بـ fetch *@
+                    <form asp-controller="Cart" asp-action="Add" method="post" data-ajax="add" class="d-inline">
+                        <input type="hidden" name="menuItemId" value="@Model.Id" />
+                        <input type="hidden" name="quantity" value="1" />
+                        <input type="hidden" name="returnUrl" value="@(Context.Request.Path + Context.Request.QueryString)" />
+                        <button type="submit" class="btn btn-ink btn-sm">Add to cart</button>
+                    </form>
+                }
+                else
+                {
+                    <span class="dish-unavailable">Unavailable today</span>
+                }
+            </div>
+        </div>
+    </div>
+</li>

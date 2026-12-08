@@ -1,0 +1,9 @@
+﻿@model FavoriteButtonModel
+@* زرار القلب. aria-pressed بيقول لقارئ الشاشة هو مفضل ولا لأ، والـ CSS بيلوّن القلب بناءً عليه *@
+<form asp-controller="Favorites" asp-action="Toggle" method="post" data-ajax="favorite" class="d-inline">
+    <input type="hidden" name="menuItemId" value="@Model.MenuItemId" />
+    <input type="hidden" name="returnUrl" value="@(Context.Request.Path + Context.Request.QueryString)" />
+    <button type="submit" class="icon-btn" aria-pressed="@(Model.IsFavorite ? "true" : "false")" aria-label="Save @Model.Name to favorites">
+        <svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" /></svg>
+    </button>
+</form>

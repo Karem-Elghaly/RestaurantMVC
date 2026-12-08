@@ -1,0 +1,51 @@
+@model PromoCodeDto
+@{
+    var isEdit = Model.Id > 0;
+    ViewData["Title"] = isEdit ? "Edit promo code" : "Add a promo code";
+}
+
+<div class="admin-head"><h1 class="admin-title">@ViewData["Title"]</h1></div>
+
+<form asp-action="@(isEdit ? "Edit" : "Create")" asp-route-id="@(isEdit ? Model.Id : (int?)null)" method="post" class="form-narrow" novalidate>
+    <div asp-validation-summary="ModelOnly" role="alert"></div>
+
+    <div class="field">
+        <label asp-for="Code" class="form-label">Code</label>
+        <input asp-for="Code" class="form-control" maxlength="50" autocomplete="off" autofocus style="text-transform: uppercase" />
+        <div class="form-text">Letters, digits, dashes and underscores. Customers can type it in any case.</div>
+        <span asp-validation-for="Code" class="field-error"></span>
+    </div>
+
+    <div class="field">
+        <label asp-for="DiscountPercent" class="form-label">Discount (%)</label>
+        <input asp-for="DiscountPercent" class="form-control" type="number" min="1" max="100" step="0.5" inputmode="decimal" />
+        <span asp-validation-for="DiscountPercent" class="field-error"></span>
+    </div>
+
+    <div class="field">
+        <label asp-for="ExpiryDate" class="form-label">Valid until</label>
+        <input asp-for="ExpiryDate" type="date" asp-format="{0:yyyy-MM-dd}" class="form-control" />
+        <div class="form-text">The code works through the end of this day.</div>
+        <span asp-validation-for="ExpiryDate" class="field-error"></span>
+    </div>
+
+    <div class="field">
+        <label asp-for="MaxUsage" class="form-label">How many times it can be used</label>
+        <input asp-for="MaxUsage" class="form-control" type="number" min="1" inputmode="numeric" />
+        @if (isEdit)
+        {
+            <div class="form-text">Used @Model.UsedCount @(Model.UsedCount == 1 ? "time" : "times") so far.</div>
+        }
+        <span asp-validation-for="MaxUsage" class="field-error"></span>
+    </div>
+
+    <label class="check">
+        <input type="checkbox" asp-for="IsActive" />
+        <span>Active</span>
+    </label>
+
+    <div class="form-actions">
+        <button type="submit" class="btn btn-saffron btn-lg">@(isEdit ? "Save changes" : "Create code")</button>
+        <a class="btn btn-ghost-ink btn-lg" asp-action="Index">Cancel</a>
+    </div>
+</form>

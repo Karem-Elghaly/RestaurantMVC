@@ -1,0 +1,72 @@
+﻿@model IReadOnlyList<ReservationDto>
+@{
+    ViewData["Title"] = "My bookings";
+    var now = RestaurantClock.Now;
+
+    // الجاية والشغالة (مش ملغية ولا مرفوضة) فوق، وباقي الحجوزات تحت
+    var upcoming = Model.Where(r => r.ReservationDate >= now && r.Status is ReservationStatus.Pending or ReservationStatus.Confirmed)
+                        .OrderBy(r => r.ReservationDate).ToList();
+    var earlier = Model.Except(upcoming).OrderByDescending(r => r.ReservationDate).ToList();
+}
+
+<div class="container page">
+    <div class="admin-head">
+        <h1 class="page-title mb-0">My bookings</h1>
+        <a class="btn btn-saffron" asp-action="Create">Book a table</a>
+    </div>
+
+    @if (Model.Count == 0)
+    {
+        <div class="empty">
+            <p class="section-lead">No bookings yet. Pick a date and we'll find you a table.</p>
+            <a class="btn btn-saffron btn-lg" asp-action="Create">Book a table</a>
+        </div>
+    }
+    else
+    {
+        <h2 class="order-section-title">Upcoming</h2>
+        @if (upcoming.Count == 0)
+        {
+            <p class="muted mb-5">Nothing coming up.</p>
+        }
+        else
+        {
+            <ul class="booking-list">
+                @foreach (var booking in upcoming)
+                {
+                    <li class="booking">
+                        <span>
+                            <span class="booking-when">@booking.ReservationDate.ToLocalDisplay()</span>
+                            <span class="booking-meta">Table @booking.TableNumber for @booking.GuestsCount @(booking.GuestsCount == 1 ? "guest" : "guests")</span>
+                        </span>
+                        <span class="status status-@booking.Status">@booking.Status.ToLabel()</span>
+                        <form asp-action="Cancel" asp-route-id="@booking.Id" method="post" data-confirm="Cancel this booking?">
+                            <button type="submit" class="btn btn-danger-soft btn-sm">Cancel booking</button>
+                        </form>
+                        @if (!string.IsNullOrWhiteSpace(booking.SpecialRequest))
+                        {
+                            <p class="booking-note">Your note: @booking.SpecialRequest</p>
+                        }
+                    </li>
+                }
+            </ul>
+        }
+
+        @if (earlier.Count > 0)
+        {
+            <h2 class="order-section-title">Earlier</h2>
+            <ul class="booking-list">
+                @foreach (var booking in earlier)
+                {
+                    <li class="booking">
+                        <span>
+                            <span class="booking-when">@booking.ReservationDate.ToLocalDisplay()</span>
+                            <span class="booking-meta">@booking.GuestsCount @(booking.GuestsCount == 1 ? "guest" : "guests")</span>
+                        </span>
+                        <span class="status status-@booking.Status">@booking.Status.ToLabel()</span>
+                    </li>
+                }
+            </ul>
+        }
+    }
+</div>

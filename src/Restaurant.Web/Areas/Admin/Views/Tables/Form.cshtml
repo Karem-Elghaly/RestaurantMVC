@@ -1,0 +1,34 @@
+@model TableDto
+@{
+    var isEdit = Model.Id > 0;
+    ViewData["Title"] = isEdit ? "Edit table" : "Add a table";
+}
+
+<div class="admin-head"><h1 class="admin-title">@ViewData["Title"]</h1></div>
+
+<form asp-action="@(isEdit ? "Edit" : "Create")" asp-route-id="@(isEdit ? Model.Id : (int?)null)" method="post" class="form-narrow" novalidate>
+    <div asp-validation-summary="ModelOnly" role="alert"></div>
+
+    <div class="field">
+        <label asp-for="Number" class="form-label">Table number</label>
+        <input asp-for="Number" class="form-control" type="number" min="1" inputmode="numeric" autofocus />
+        <span asp-validation-for="Number" class="field-error"></span>
+    </div>
+
+    <div class="field">
+        <label asp-for="Capacity" class="form-label">Seats</label>
+        <input asp-for="Capacity" class="form-control" type="number" min="1" max="20" inputmode="numeric" />
+        <div class="form-text">Guests are seated at the smallest open table that fits their party.</div>
+        <span asp-validation-for="Capacity" class="field-error"></span>
+    </div>
+
+    <label class="check">
+        <input type="checkbox" asp-for="IsActive" />
+        <span>Open for bookings</span>
+    </label>
+
+    <div class="form-actions">
+        <button type="submit" class="btn btn-saffron btn-lg">@(isEdit ? "Save changes" : "Add table")</button>
+        <a class="btn btn-ghost-ink btn-lg" asp-action="Index">Cancel</a>
+    </div>
+</form>

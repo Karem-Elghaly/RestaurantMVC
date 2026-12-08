@@ -1,0 +1,92 @@
+﻿@model DashboardDto
+@using System.Globalization
+@{
+    ViewData["Title"] = "Dashboard";
+
+    // أكتر كمية مباعة، بنحسب منها عرض الشريط لكل صنف
+    var maxQuantity = Model.TopSellingItems.Any() ? Model.TopSellingItems.Max(i => i.QuantitySold) : 1;
+
+    // البيانات اللي هتتبعت للرسم البياني
+    var chartData = new
+    {
+        labels = Model.Last7DaysSales.Select(d => d.Date.ToString("ddd d MMM", CultureInfo.InvariantCulture)),
+        sales = Model.Last7DaysSales.Select(d => d.Sales),
+        orders = Model.Last7DaysSales.Select(d => d.OrdersCount)
+    };
+}
+
+<div class="admin-head"><h1 class="admin-title">Dashboard</h1></div>
+
+<dl class="ledger">
+    <div><dt>Sales today</dt><dd>@Model.TodaySales.Egp()</dd></div>
+    <div><dt>Orders today</dt><dd>@Model.TodayOrdersCount</dd></div>
+    <div>
+        <dt>Waiting to start</dt>
+        <dd><a asp-controller="Orders" asp-action="Index" asp-route-status="@OrderStatus.Pending">@Model.PendingOrdersCount</a></dd>
+    </div>
+    <div>
+        <dt>Bookings to answer</dt>
+        <dd><a asp-controller="Reservations" asp-action="Index" asp-route-status="@ReservationStatus.Pending">@Model.PendingReservationsCount</a></dd>
+    </div>
+    <div><dt>Revenue to date</dt><dd>@Model.TotalRevenue.Egp()</dd></div>
+</dl>
+
+<div class="dash-grid">
+    <section aria-labelledby="sales-title">
+        <h2 class="admin-section mt-0" id="sales-title">Sales, last 7 days</h2>
+        <div class="chart-box">
+            <canvas id="sales-chart" role="img" aria-label="Bar chart of paid sales for each of the last 7 days. The same numbers are in the table below."></canvas>
+        </div>
+
+        @* نفس الأرقام كجدول، لقارئات الشاشة ولأي حد عايز الأرقام بالظبط *@
+        <details class="table-fallback">
+            <summary>Show as a table</summary>
+            <table class="admin-table">
+                <thead><tr><th scope="col">Day</th><th scope="col" class="num">Orders</th><th scope="col" class="num">Sales</th></tr></thead>
+                <tbody>
+                    @foreach (var day in Model.Last7DaysSales)
+                    {
+                        <tr>
+                            <td>@day.Date.ToString("ddd d MMM", CultureInfo.InvariantCulture)</td>
+                            <td class="num">@day.OrdersCount</td>
+                            <td class="num">@day.Sales.Egp()</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </details>
+
+        <script type="application/json" id="sales-data">@Json.Serialize(chartData)</script>
+    </section>
+
+    <section aria-labelledby="top-title">
+        <h2 class="admin-section mt-0" id="top-title">Most ordered dishes</h2>
+        @if (Model.TopSellingItems.Any())
+        {
+            <ul class="top-list">
+                @foreach (var item in Model.TopSellingItems)
+                {
+                    var width = (int)Math.Round(item.QuantitySold * 100.0 / maxQuantity);
+                    <li class="top-item">
+                        <span class="leader">
+                            <span class="leader-name">@item.ItemName</span>
+                            <span class="leader-dots" aria-hidden="true"></span>
+                            <span class="leader-price">@item.QuantitySold sold</span>
+                        </span>
+                        <div class="top-bar" style="--w:@(width)" role="presentation"></div>
+                        <span class="muted">@item.Revenue.Egp()</span>
+                    </li>
+                }
+            </ul>
+        }
+        else
+        {
+            <p class="muted">Nothing sold yet. Place a test order and it will show up here.</p>
+        }
+    </section>
+</div>
+
+@section Scripts {
+    <script src="~/lib/chartjs/dist/chart.umd.js"></script>
+    <script src="~/js/dashboard.js" asp-append-version="true"></script>
+}

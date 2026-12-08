@@ -1,0 +1,29 @@
+﻿@model PagerViewModel
+@if (Model.TotalPages > 1)
+{
+    // نافذة من 5 صفحات حوالين الصفحة الحالية
+    var start = Math.Max(1, Model.PageNumber - 2);
+    var end = Math.Min(Model.TotalPages, Model.PageNumber + 2);
+
+    <nav class="pager" aria-label="Pages">
+        @if (Model.PageNumber > 1)
+        {
+            <a href="@Model.PageUrl(Model.PageNumber - 1)" rel="prev">Previous</a>
+        }
+        @for (var p = start; p <= end; p++)
+        {
+            if (p == Model.PageNumber)
+            {
+                <span aria-current="page">@p</span>
+            }
+            else
+            {
+                <a href="@Model.PageUrl(p)" aria-label="Page @p">@p</a>
+            }
+        }
+        @if (Model.PageNumber < Model.TotalPages)
+        {
+            <a href="@Model.PageUrl(Model.PageNumber + 1)" rel="next">Next</a>
+        }
+    </nav>
+}

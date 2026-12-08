@@ -1,0 +1,68 @@
+﻿@model CartDto
+@{
+    ViewData["Title"] = "Your cart";
+}
+
+<div class="container page">
+    <h1 class="page-title">Your cart</h1>
+
+    @if (!Model.Items.Any())
+    {
+        <div class="empty">
+            <p class="section-lead">Your cart is empty. Add a few dishes and they will wait for you here.</p>
+            <a class="btn btn-saffron btn-lg" asp-controller="Menu" asp-action="Index">Browse the menu</a>
+        </div>
+    }
+    else
+    {
+        <div class="cart-grid">
+            @* data-max-qty: الحد الأقصى للكمية، بيقراه الـ JavaScript عشان يقفل زرار الزيادة *@
+            <ul class="cart-lines" data-max-qty="20">
+                @foreach (var line in Model.Items)
+                {
+                    <li class="cart-line" data-line data-qty="@line.Quantity">
+                        <div class="cart-line-main">
+                            <a class="cart-line-name" asp-controller="Menu" asp-action="Details" asp-route-id="@line.MenuItemId">@line.Name</a>
+                            <span class="cart-line-unit">@line.UnitPrice.Egp() each</span>
+                        </div>
+
+                        <div class="stepper" role="group" aria-label="Quantity for @line.Name">
+                            <form asp-action="Update" method="post" data-ajax="update">
+                                <input type="hidden" name="itemId" value="@line.Id" />
+                                <input type="hidden" name="quantity" value="@(line.Quantity - 1)" data-delta="-1" />
+                                <button type="submit" class="stepper-btn" aria-label="Decrease quantity of @line.Name">&minus;</button>
+                            </form>
+                            <output class="stepper-value" data-qty-value>@line.Quantity</output>
+                            <form asp-action="Update" method="post" data-ajax="update">
+                                <input type="hidden" name="itemId" value="@line.Id" />
+                                <input type="hidden" name="quantity" value="@(line.Quantity + 1)" data-delta="1" />
+                                <button type="submit" class="stepper-btn" aria-label="Increase quantity of @line.Name" disabled="@(line.Quantity >= 20)">+</button>
+                            </form>
+                        </div>
+
+                        <p class="cart-line-total" data-line-total>@line.LineTotal.Egp()</p>
+
+                        <form asp-action="Remove" method="post" data-ajax="remove" class="cart-line-remove">
+                            <input type="hidden" name="itemId" value="@line.Id" />
+                            <button type="submit" class="link-btn" aria-label="Remove @line.Name from cart">Remove</button>
+                        </form>
+                    </li>
+                }
+            </ul>
+
+            @* الملخص على شكل إيصال: خطوط الـ Leader بدل كارت *@
+            <aside class="receipt" aria-labelledby="receipt-title">
+                <h2 class="receipt-title" id="receipt-title">Summary</h2>
+                <div class="leader">
+                    <span>Items</span><span class="leader-dots" aria-hidden="true"></span><span class="leader-price" data-cart-items>@Model.ItemsCount</span>
+                </div>
+                <div class="leader receipt-total">
+                    <span>Total</span><span class="leader-dots" aria-hidden="true"></span><span class="leader-price" data-cart-total>@Model.Total.Egp()</span>
+                </div>
+                <p class="receipt-note">Delivery details and promo codes come next.</p>
+                <a class="btn btn-saffron btn-lg w-100" asp-controller="Orders" asp-action="Checkout">Go to checkout</a>
+                <a class="receipt-back" asp-controller="Menu" asp-action="Index">Keep browsing</a>
+            </aside>
+        </div>
+    }
+</div>

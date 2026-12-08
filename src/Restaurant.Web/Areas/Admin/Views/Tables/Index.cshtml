@@ -1,0 +1,56 @@
+@model IReadOnlyList<TableDto>
+@{
+    ViewData["Title"] = "Tables";
+}
+
+<div class="admin-head">
+    <h1 class="admin-title">Tables</h1>
+    <a class="btn btn-saffron" asp-action="Create">Add a table</a>
+</div>
+
+@if (Model.Count == 0)
+{
+    <p class="muted">No tables yet. Bookings need at least one table to work.</p>
+}
+else
+{
+    <div class="table-wrap">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th scope="col" class="num">Table</th>
+                    <th scope="col" class="num">Seats</th>
+                    <th scope="col">Bookings</th>
+                    <th scope="col"><span class="visually-hidden">Actions</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var table in Model)
+                {
+                    <tr>
+                        <td class="num"><a class="row-link" asp-action="Edit" asp-route-id="@table.Id">@table.Number</a></td>
+                        <td class="num">@table.Capacity</td>
+                        <td>
+                            <form asp-action="Toggle" method="post">
+                                <input type="hidden" name="id" value="@table.Id" />
+                                <button type="submit" class="pill @(table.IsActive ? "pill-on" : "pill-off")"
+                                        title="@(table.IsActive ? "Close this table for bookings" : "Open this table for bookings")">
+                                    @(table.IsActive ? "Open" : "Closed")
+                                </button>
+                            </form>
+                        </td>
+                        <td>
+                            <div class="row-actions">
+                                <a class="btn btn-ink btn-sm" asp-action="Edit" asp-route-id="@table.Id">Edit</a>
+                                <form asp-action="Delete" method="post" data-confirm="Remove table @table.Number?">
+                                    <input type="hidden" name="id" value="@table.Id" />
+                                    <button type="submit" class="btn btn-danger-soft btn-sm">Remove</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

@@ -1,0 +1,67 @@
+@model ReservationFormViewModel
+@{
+    ViewData["Title"] = "Book a table";
+    var min = Model.MinDate.ToString("yyyy-MM-dd");
+    var max = Model.MaxDate.ToString("yyyy-MM-dd");
+}
+
+<div class="container page">
+    <div class="page-narrow">
+        <h1 class="page-title">Book a table</h1>
+        <p class="auth-sub">Tell us when and how many of you are coming. We pick the table, and you hear back shortly. Bookings need at least an hour's notice and last two hours.</p>
+
+        <form asp-action="Create" method="post" novalidate>
+            <div asp-validation-summary="ModelOnly" role="alert"></div>
+
+            <div class="field-row">
+                <div class="field">
+                    <label asp-for="Date" class="form-label">Date</label>
+                    <input asp-for="Date" type="date" asp-format="{0:yyyy-MM-dd}" class="form-control" min="@min" max="@max" required />
+                    <span asp-validation-for="Date" class="field-error"></span>
+                </div>
+
+                <div class="field">
+                    <label asp-for="Time" class="form-label">Time</label>
+                    <select asp-for="Time" class="form-select" required>
+                        <option value="">Choose a time</option>
+                        @foreach (var slot in Model.TimeSlots)
+                        {
+                            <option value="@slot">@slot</option>
+                        }
+                    </select>
+                    <span asp-validation-for="Time" class="field-error"></span>
+                </div>
+
+                <div class="field">
+                    <label asp-for="GuestsCount" class="form-label">Guests</label>
+                    <input asp-for="GuestsCount" type="number" class="form-control" min="1" max="20" inputmode="numeric" required />
+                    <span asp-validation-for="GuestsCount" class="field-error"></span>
+                </div>
+            </div>
+
+            <div class="field">
+                <label asp-for="CustomerName" class="form-label">Name for the booking</label>
+                <input asp-for="CustomerName" class="form-control" maxlength="100" autocomplete="name" required />
+                <span asp-validation-for="CustomerName" class="field-error"></span>
+            </div>
+
+            <div class="field">
+                <label asp-for="PhoneNumber" class="form-label">Mobile number</label>
+                <input asp-for="PhoneNumber" class="form-control" type="tel" inputmode="tel" autocomplete="tel" required
+                       pattern="(\+20|0)?1[0125][0-9]{8}" title="An Egyptian mobile number, for example 01012345678" />
+                <span asp-validation-for="PhoneNumber" class="field-error"></span>
+            </div>
+
+            <div class="field">
+                <label asp-for="SpecialRequest" class="form-label">Anything we should know? (optional)</label>
+                <textarea asp-for="SpecialRequest" class="form-control" rows="2" maxlength="500"></textarea>
+                <span asp-validation-for="SpecialRequest" class="field-error"></span>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-saffron btn-lg">Request booking</button>
+                <a class="btn btn-ghost-ink btn-lg" asp-action="Index">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>

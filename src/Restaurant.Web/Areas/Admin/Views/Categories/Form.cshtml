@@ -1,0 +1,35 @@
+@model CategoryDto
+@{
+    var isEdit = Model.Id > 0;
+    ViewData["Title"] = isEdit ? "Edit course" : "Add a course";
+}
+
+<div class="admin-head"><h1 class="admin-title">@ViewData["Title"]</h1></div>
+
+<form asp-action="@(isEdit ? "Edit" : "Create")" asp-route-id="@(isEdit ? Model.Id : (int?)null)" method="post" class="form-narrow" novalidate>
+    <div asp-validation-summary="ModelOnly" role="alert"></div>
+
+    <div class="field">
+        <label asp-for="Name" class="form-label">Name</label>
+        <input asp-for="Name" class="form-control" maxlength="100" autofocus />
+        <span asp-validation-for="Name" class="field-error"></span>
+    </div>
+
+    <div class="field">
+        <label asp-for="Description" class="form-label">Description (optional)</label>
+        <textarea asp-for="Description" class="form-control" rows="2" maxlength="500"></textarea>
+        <span asp-validation-for="Description" class="field-error"></span>
+    </div>
+
+    <div class="field">
+        <label asp-for="DisplayOrder" class="form-label">Position on the menu</label>
+        <input asp-for="DisplayOrder" class="form-control" type="number" min="0" inputmode="numeric" />
+        <div class="form-text">Courses are listed from the lowest number to the highest.</div>
+        <span asp-validation-for="DisplayOrder" class="field-error"></span>
+    </div>
+
+    <div class="form-actions">
+        <button type="submit" class="btn btn-saffron btn-lg">@(isEdit ? "Save changes" : "Add course")</button>
+        <a class="btn btn-ghost-ink btn-lg" asp-action="Index">Cancel</a>
+    </div>
+</form>

@@ -1,0 +1,91 @@
+﻿@using Microsoft.AspNetCore.Antiforgery
+@inject IAntiforgery Antiforgery
+@{
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    string Active(string name) => string.Equals(controller, name, StringComparison.OrdinalIgnoreCase) ? "active" : "";
+    string? Current(string name) => string.Equals(controller, name, StringComparison.OrdinalIgnoreCase) ? "page" : null;
+    var isAdmin = User.IsInRole("Admin"); // الموظف مش بيشوف أقسام الإدارة
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>@ViewData["Title"] | Marea admin</title>
+    <meta name="csrf-token" content="@Antiforgery.GetAndStoreTokens(Context).RequestToken" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=Young+Serif&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" />
+</head>
+<body class="admin">
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <div class="admin-shell">
+        <nav class="admin-nav" aria-label="Admin">
+            <div>
+                <a class="admin-brand" asp-area="" asp-controller="Home" asp-action="Index">Marea</a>
+                <p class="admin-sub">@(isAdmin ? "Admin" : "Staff")</p>
+            </div>
+
+            <ul class="admin-links">
+                <li><a class="admin-link @Active("Dashboard")" aria-current="@Current("Dashboard")" asp-area="Admin" asp-controller="Dashboard" asp-action="Index">Dashboard</a></li>
+                <li><a class="admin-link @Active("Orders")" aria-current="@Current("Orders")" asp-area="Admin" asp-controller="Orders" asp-action="Index">Orders</a></li>
+                <li><a class="admin-link @Active("Reservations")" aria-current="@Current("Reservations")" asp-area="Admin" asp-controller="Reservations" asp-action="Index">Reservations</a></li>
+                @if (isAdmin)
+                {
+                    <li><a class="admin-link @Active("MenuItems")" aria-current="@Current("MenuItems")" asp-area="Admin" asp-controller="MenuItems" asp-action="Index">Menu</a></li>
+                    <li><a class="admin-link @Active("Categories")" aria-current="@Current("Categories")" asp-area="Admin" asp-controller="Categories" asp-action="Index">Courses</a></li>
+                    <li><a class="admin-link @Active("Tables")" aria-current="@Current("Tables")" asp-area="Admin" asp-controller="Tables" asp-action="Index">Tables</a></li>
+                    <li><a class="admin-link @Active("PromoCodes")" aria-current="@Current("PromoCodes")" asp-area="Admin" asp-controller="PromoCodes" asp-action="Index">Promo codes</a></li>
+                    <li><a class="admin-link @Active("Users")" aria-current="@Current("Users")" asp-area="Admin" asp-controller="Users" asp-action="Index">Users</a></li>
+                }
+            </ul>
+
+            <div class="admin-nav-foot">
+                <p class="mb-2">@User.Identity?.Name</p>
+                <a asp-area="" asp-controller="Home" asp-action="Index">View the site</a>
+                <form asp-area="" asp-controller="Account" asp-action="Logout" method="post" class="mt-2">
+                    <button type="submit" class="link-btn-light">Sign out</button>
+                </form>
+            </div>
+        </nav>
+
+        <main id="main" class="admin-main">
+            @RenderBody()
+        </main>
+    </div>
+
+    <div class="toast-container position-fixed bottom-0 end-0 p-3" id="toast-stack">
+        @if (TempData["Success"] is string successMessage)
+        {
+            <div class="toast" role="status" aria-live="polite" aria-atomic="true" data-bs-delay="5000">
+                <div class="d-flex align-items-start">
+                    <div class="toast-body">@successMessage</div>
+                    <button type="button" class="btn-close me-2 mt-2" data-bs-dismiss="toast" aria-label="Close"></button>
+                </div>
+            </div>
+        }
+        @if (TempData["Error"] is string errorMessage)
+        {
+            <div class="toast toast-error" role="alert" aria-live="assertive" aria-atomic="true" data-bs-delay="9000">
+                <div class="d-flex align-items-start">
+                    <div class="toast-body">@errorMessage</div>
+                    <button type="button" class="btn-close me-2 mt-2" data-bs-dismiss="toast" aria-label="Close"></button>
+                </div>
+            </div>
+        }
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/lib/signalr/dist/browser/signalr.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    <script src="~/js/admin-live.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

@@ -1,0 +1,351 @@
+﻿@using Microsoft.AspNetCore.Antiforgery
+@inject IAntiforgery Antiforgery
+
+@{
+    // اسم الـ Controller الحالي
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+
+    string Active(string name) =>
+        string.Equals(controller, name, StringComparison.OrdinalIgnoreCase)
+            ? "active"
+            : "";
+
+    var isAuthenticated = User.Identity?.IsAuthenticated == true;
+    var isStaff = User.IsInRole("Admin") || User.IsInRole("Staff");
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>@ViewData["Title"] | Marea</title>
+
+    @* CSRF Token *@
+    <meta name="csrf-token"
+          content="@Antiforgery.GetAndStoreTokens(Context).RequestToken" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+    <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=Young+Serif&display=swap"
+          rel="stylesheet" />
+
+    <link rel="stylesheet"
+          href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+
+    <link rel="stylesheet"
+          href="~/css/site.css"
+          asp-append-version="true" />
+</head>
+
+<body class="d-flex flex-column min-vh-100">
+
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+        <nav class="navbar navbar-expand-lg" aria-label="Main">
+
+            <div class="container">
+
+                <a class="brand order-1"
+                   asp-controller="Home"
+                   asp-action="Index">
+
+                    <svg viewBox="0 0 24 24"
+                         width="26"
+                         height="26"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="2"
+                         stroke-linecap="round"
+                         aria-hidden="true">
+                        <path d="M2 9c3-4 6-4 10 0s7 4 10 0M2 16c3-4 6-4 10 0s7 4 10 0" />
+                    </svg>
+
+                    Marea
+                </a>
+
+                @* Cart *@
+                <a class="icon-link order-2 order-lg-3 ms-auto ms-lg-0"
+                   asp-controller="Cart"
+                   asp-action="Index"
+                   aria-label="Cart">
+
+                    <svg viewBox="0 0 24 24"
+                         width="24"
+                         height="24"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="1.8"
+                         stroke-linecap="round"
+                         stroke-linejoin="round"
+                         aria-hidden="true">
+
+                        <path d="M6 8h12l-1 12H7L6 8Z" />
+                        <path d="M9 8V6a3 3 0 0 1 6 0v2" />
+                    </svg>
+
+                    @await Component.InvokeAsync("CartCount")
+                </a>
+
+                <button class="navbar-toggler order-3 ms-2"
+                        type="button"
+                        data-bs-toggle="collapse"
+                        data-bs-target="#mainNav"
+                        aria-controls="mainNav"
+                        aria-expanded="false"
+                        aria-label="Toggle navigation">
+
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <div class="collapse navbar-collapse order-4 order-lg-2"
+                     id="mainNav">
+
+                    <ul class="navbar-nav me-auto">
+
+                        <li class="nav-item">
+                            <a class="nav-link @Active("Menu")"
+                               asp-controller="Menu"
+                               asp-action="Index">
+                                Menu
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link @Active("Reservations")"
+                               asp-controller="Reservations"
+                               asp-action="Index">
+                                Reservations
+                            </a>
+                        </li>
+
+                        @if (isAuthenticated)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link @Active("Orders")"
+                                   asp-controller="Orders"
+                                   asp-action="Index">
+                                    My orders
+                                </a>
+                            </li>
+                        }
+
+                    </ul>
+
+                    <ul class="navbar-nav align-items-lg-center gap-lg-2">
+
+                        @if (isAuthenticated)
+                        {
+                            <li class="nav-item dropdown">
+
+                                <a class="nav-link dropdown-toggle"
+                                   href="#"
+                                   role="button"
+                                   data-bs-toggle="dropdown"
+                                   aria-expanded="false">
+                                    Account
+                                </a>
+
+                                <ul class="dropdown-menu dropdown-menu-lg-end">
+
+                                    <li>
+                                        <a class="dropdown-item"
+                                           asp-controller="Account"
+                                           asp-action="Profile">
+                                            Profile
+                                        </a>
+                                    </li>
+
+                                    <li>
+                                        <a class="dropdown-item"
+                                           asp-controller="Favorites"
+                                           asp-action="Index">
+                                            Favorites
+                                        </a>
+                                    </li>
+
+                                    @if (isStaff)
+                                    {
+                                        <li>
+                                            <a class="dropdown-item"
+                                               asp-area="Admin"
+                                               asp-controller="Dashboard"
+                                               asp-action="Index">
+                                                Admin dashboard
+                                            </a>
+                                        </li>
+                                    }
+
+                                    <li>
+                                        <hr class="dropdown-divider" />
+                                    </li>
+
+                                    <li>
+                                        @* Logout باستخدام POST *@
+                                        <form asp-controller="Account"
+                                              asp-action="Logout"
+                                              method="post">
+
+                                            <button class="dropdown-item"
+                                                    type="submit">
+                                                Sign out
+                                            </button>
+
+                                        </form>
+                                    </li>
+
+                                </ul>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link"
+                                   asp-controller="Account"
+                                   asp-action="Login">
+                                    Sign in
+                                </a>
+                            </li>
+
+                            <li class="nav-item">
+                                <a class="btn btn-saffron btn-sm"
+                                   asp-controller="Account"
+                                   asp-action="Register">
+                                    Create account
+                                </a>
+                            </li>
+                        }
+
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main id="main" class="flex-grow-1">
+        @RenderBody()
+    </main>
+
+    @* Footer *@
+    <footer class="site-footer">
+
+        <div class="container footer-grid">
+
+            <div>
+                <p class="footer-brand">Marea</p>
+                <p>Seafood, handmade pasta and the grill.</p>
+            </div>
+
+            <div>
+                <h2 class="footer-heading">Hours</h2>
+                <p class="mb-0">
+                    Open daily, 12:00 to midnight.<br />
+                    Last table booking at 22:00.
+                </p>
+            </div>
+
+            <div>
+                <h2 class="footer-heading">Order</h2>
+
+                <p class="mb-0">
+                    Delivery, paid in cash or by card.
+                </p>
+
+                <p class="mb-0">
+                    <a asp-controller="Menu" asp-action="Index">
+                        Browse the menu
+                    </a>
+                </p>
+
+                <p class="mb-0">
+                    <a asp-controller="Reservations" asp-action="Index">
+                        Book a table
+                    </a>
+                </p>
+            </div>
+
+        </div>
+
+        <div class="container footer-base">
+            <p class="mb-0">
+                &copy; @DateTime.Now.Year Marea.
+                Built with ASP.NET Core MVC.
+            </p>
+        </div>
+
+    </footer>
+
+    @* Toast Notifications *@
+    <div class="toast-container position-fixed bottom-0 end-0 p-3"
+         id="toast-stack">
+
+        @if (TempData["Success"] is string successMessage)
+        {
+            <div class="toast"
+                 role="status"
+                 aria-live="polite"
+                 aria-atomic="true"
+                 data-bs-delay="5000">
+
+                <div class="d-flex align-items-start">
+
+                    <div class="toast-body">
+                        @successMessage
+                    </div>
+
+                    <button type="button"
+                            class="btn-close me-2 mt-2"
+                            data-bs-dismiss="toast"
+                            aria-label="Close">
+                    </button>
+
+                </div>
+            </div>
+        }
+
+        @if (TempData["Error"] is string errorMessage)
+        {
+            <div class="toast toast-error"
+                 role="alert"
+                 aria-live="assertive"
+                 aria-atomic="true"
+                 data-bs-delay="7000">
+
+                <div class="d-flex align-items-start">
+
+                    <div class="toast-body">
+                        @errorMessage
+                    </div>
+
+                    <button type="button"
+                            class="btn-close me-2 mt-2"
+                            data-bs-dismiss="toast"
+                            aria-label="Close">
+                    </button>
+
+                </div>
+            </div>
+        }
+
+    </div>
+
+    @* JavaScript Files *@
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script src="~/js/site.js"
+            asp-append-version="true"></script>
+
+    @* Cart JavaScript - Added *@
+    <script src="~/js/cart.js"
+            asp-append-version="true"></script>
+
+    @* Scripts الخاصة بكل View *@
+    @await RenderSectionAsync("Scripts", required: false)
+
+</body>
+</html>

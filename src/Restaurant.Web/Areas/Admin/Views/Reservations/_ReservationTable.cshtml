@@ -1,0 +1,63 @@
+﻿@model IReadOnlyList<ReservationDto>
+@{
+    var now = RestaurantClock.Now;
+    var returnUrl = Context.Request.Path + Context.Request.QueryString; // نرجع لنفس الفلتر بعد أي إجراء
+}
+
+<div class="table-wrap">
+    <table class="admin-table">
+        <thead>
+            <tr>
+                <th scope="col">When</th>
+                <th scope="col">Guest</th>
+                <th scope="col" class="num">Party</th>
+                <th scope="col" class="num">Table</th>
+                <th scope="col">Request</th>
+                <th scope="col">Status</th>
+                <th scope="col"><span class="visually-hidden">Actions</span></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var r in Model)
+            {
+                var isFuture = r.ReservationDate >= now;
+                <tr>
+                    <td>@r.ReservationDate.ToLocalDisplay()</td>
+                    <td><strong>@r.CustomerName</strong><br /><a href="tel:@r.PhoneNumber" class="muted">@r.PhoneNumber</a></td>
+                    <td class="num">@r.GuestsCount</td>
+                    <td class="num">@r.TableNumber</td>
+                    <td class="muted">@r.SpecialRequest</td>
+                    <td><span class="status status-@r.Status">@r.Status.ToLabel()</span></td>
+                    <td>
+                        <div class="row-actions">
+                            @if (r.Status == ReservationStatus.Pending)
+                            {
+                                <form asp-action="UpdateStatus" method="post">
+                                    <input type="hidden" name="id" value="@r.Id" />
+                                    <input type="hidden" name="status" value="@ReservationStatus.Confirmed" />
+                                    <input type="hidden" name="returnUrl" value="@returnUrl" />
+                                    <button type="submit" class="btn btn-saffron btn-sm">Confirm</button>
+                                </form>
+                                <form asp-action="UpdateStatus" method="post" data-confirm="Decline this booking?">
+                                    <input type="hidden" name="id" value="@r.Id" />
+                                    <input type="hidden" name="status" value="@ReservationStatus.Rejected" />
+                                    <input type="hidden" name="returnUrl" value="@returnUrl" />
+                                    <button type="submit" class="btn btn-danger-soft btn-sm">Decline</button>
+                                </form>
+                            }
+                            else if (r.Status == ReservationStatus.Confirmed && isFuture)
+                            {
+                                <form asp-action="UpdateStatus" method="post" data-confirm="Cancel this confirmed booking?">
+                                    <input type="hidden" name="id" value="@r.Id" />
+                                    <input type="hidden" name="status" value="@ReservationStatus.Cancelled" />
+                                    <input type="hidden" name="returnUrl" value="@returnUrl" />
+                                    <button type="submit" class="btn btn-danger-soft btn-sm">Cancel</button>
+                                </form>
+                            }
+                        </div>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

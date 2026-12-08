@@ -1,0 +1,10 @@
+
+# User-specific files
+*.csproj.user
+*.sln.docstates
+
+# Application logs
+**/logs/
+
+# Local development settings
+**/appsettings.Development.json

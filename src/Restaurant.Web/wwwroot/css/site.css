@@ -1,0 +1,1803 @@
+﻿/* =========================================================
+   Marea: design system
+   تقريباً كل قيمة هنا بتيجي من الـ Tokens اللي فوق،
+   فتغيير لون أو خط بيتم في مكان واحد.
+   ========================================================= */
+
+/* ---------- Tokens ---------- */
+:root {
+    --ink: #181716; /* فحمي غامق: الهيدر والنصوص */
+    --ink-2: #2B2926; /* درجة أفتح للفواصل على الغامق */
+    --oyster: #E8E4DC; /* خلفية الصفحة */
+    --paper: #FBFAF7; /* الأسطح: اللوحة والحقول */
+    --saffron: #E63946; /* اللون الأساسي (أحمر). الاسم قديم بس عشان منغيّرش كل الملفات */
+    --saffron-hover: #CC2F3C; /* hover: أغمق شوية، فالنص الأبيض يفضل واضح */
+    --pomodoro: #B3392D; /* الأخطاء */
+    --muted: #66625A; /* نص ثانوي */
+    --line: #D9D4CA; /* فواصل على الخلفية الفاتحة */
+    --on-ink: #EFEAE0; /* نص على الخلفية الغامقة */
+    --on-ink-muted: #A8A39A;
+    --on-accent: #FFFFFF; /* نص على الأحمر */
+    --focus: var(--ink);
+    --font-display: "Young Serif", Georgia, "Times New Roman", serif;
+    --font-body: "Hanken Grotesk", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --radius: 8px;
+    --header-h: 72px;
+    --bs-body-font-family: var(--font-body);
+    --bs-body-font-size: 1.0625rem;
+    --bs-body-line-height: 1.6;
+    --bs-body-color: var(--ink);
+    --bs-body-bg: var(--oyster);
+    --bs-border-color: var(--line);
+    --bs-link-color-rgb: 24, 23, 22;
+    --bs-link-hover-color-rgb: 43, 41, 38;
+}
+
+/* ---------- Base ---------- */
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: var(--font-body);
+    background: var(--oyster);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+}
+
+/* Young Serif وزن واحد (400)، فبنثبته عشان المتصفح ميعملش Faux Bold */
+h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    letter-spacing: -0.01em;
+    line-height: 1.1;
+}
+
+a {
+    text-underline-offset: 0.2em;
+}
+
+/* حلقة Focus ظاهرة لمستخدمي الكيبورد. بتكون زعفرانية على الخلفيات الغامقة */
+:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 3px;
+    border-radius: 2px;
+}
+
+.site-header, .site-footer, .hero, .band, .auth-aside {
+    --focus: var(--saffron);
+}
+
+.skip-link {
+    position: absolute;
+    left: 1rem;
+    top: -4rem;
+    z-index: 2000;
+    background: var(--saffron);
+    color: var(--ink);
+    padding: 0.6rem 1rem;
+    border-radius: var(--radius);
+    font-weight: 600;
+}
+
+    .skip-link:focus {
+        top: 1rem;
+    }
+
+/* ---------- Buttons: بنضبط متغيرات Bootstrap بدل ما نكتب الحالات يدوي ---------- */
+.btn {
+    font-weight: 600;
+    border-radius: var(--radius);
+    padding: 0.65rem 1.25rem;
+}
+
+.btn-lg {
+    padding: 0.85rem 1.6rem;
+    font-size: 1.05rem;
+    --bs-btn-border-radius: var(--radius);
+}
+
+.btn-sm {
+    padding: 0.45rem 0.95rem;
+}
+
+.btn-saffron {
+    --bs-btn-color: var(--on-accent);
+    --bs-btn-bg: var(--saffron);
+    --bs-btn-border-color: var(--saffron);
+    --bs-btn-hover-color: var(--on-accent);
+    --bs-btn-hover-bg: var(--saffron-hover);
+    --bs-btn-hover-border-color: var(--saffron-hover);
+    --bs-btn-active-color: var(--on-accent);
+    --bs-btn-active-bg: var(--saffron-hover);
+    --bs-btn-active-border-color: var(--saffron-hover);
+    --bs-btn-disabled-color: var(--on-accent);
+    --bs-btn-disabled-bg: var(--saffron);
+    --bs-btn-disabled-border-color: var(--saffron);
+    --bs-btn-focus-shadow-rgb: 230, 57, 70;
+}
+
+.btn-ink {
+    --bs-btn-color: var(--on-ink);
+    --bs-btn-bg: var(--ink);
+    --bs-btn-border-color: var(--ink);
+    --bs-btn-hover-color: #fff;
+    --bs-btn-hover-bg: var(--ink-2);
+    --bs-btn-hover-border-color: var(--ink-2);
+    --bs-btn-active-color: #fff;
+    --bs-btn-active-bg: var(--ink-2);
+    --bs-btn-active-border-color: var(--ink-2);
+    --bs-btn-focus-shadow-rgb: 15, 45, 46;
+}
+
+.btn-ghost { /* زرار بإطار، للخلفيات الغامقة */
+    --bs-btn-color: var(--on-ink);
+    --bs-btn-bg: transparent;
+    --bs-btn-border-color: var(--on-ink-muted);
+    --bs-btn-hover-color: #fff;
+    --bs-btn-hover-bg: transparent;
+    --bs-btn-hover-border-color: var(--on-ink);
+    --bs-btn-active-color: #fff;
+    --bs-btn-active-bg: transparent;
+    --bs-btn-active-border-color: var(--on-ink);
+    --bs-btn-focus-shadow-rgb: 234, 241, 236;
+}
+
+/* ---------- Header ---------- */
+.site-header {
+    background: var(--ink);
+    color: var(--on-ink);
+    position: sticky;
+    top: 0;
+    z-index: 1030;
+}
+
+    .site-header .navbar {
+        min-height: var(--header-h);
+        padding-block: 0.5rem;
+    }
+
+.brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--font-display);
+    font-size: 1.65rem;
+    line-height: 1;
+    color: var(--on-ink);
+    text-decoration: none;
+}
+
+    .brand svg {
+        color: var(--saffron);
+    }
+
+    .brand:hover {
+        color: #fff;
+    }
+
+.site-header .nav-link {
+    color: var(--on-ink);
+    padding: 0.5rem 0.9rem;
+}
+
+    .site-header .nav-link:hover {
+        color: #fff;
+    }
+    /* الصفحة الحالية بتتعلّم بخط زعفراني تحتها (معلومة، مش زينة) */
+    .site-header .nav-link.active {
+        color: #fff;
+        box-shadow: inset 0 -2px 0 var(--saffron);
+    }
+
+.icon-link {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    color: var(--on-ink);
+}
+
+    .icon-link:hover {
+        color: #fff;
+        background: var(--ink-2);
+    }
+
+.cart-badge {
+    position: absolute;
+    top: 2px;
+    right: 0;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 5px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--saffron);
+    color: var(--ink);
+    font-size: 0.75rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+    .cart-badge[hidden] {
+        display: none;
+    }
+/* display:flex فوق كان هيلغي سمة hidden، فبنثبتها */
+
+.site-header .navbar-toggler {
+    border: 1px solid var(--ink-2);
+    padding: 0.45rem 0.6rem;
+}
+
+    .site-header .navbar-toggler:focus {
+        box-shadow: none;
+    }
+
+.site-header .navbar-toggler-icon {
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='%23EAF1EC' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e");
+}
+
+.site-header .navbar-collapse {
+    padding-block: 0.5rem;
+}
+
+.dropdown-menu {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 0.4rem;
+    box-shadow: 0 18px 40px -18px rgba(15, 45, 46, 0.45);
+}
+
+.dropdown-item {
+    border-radius: 6px;
+    padding: 0.55rem 0.8rem;
+    color: var(--ink);
+}
+
+    .dropdown-item:hover, .dropdown-item:focus {
+        background: var(--oyster);
+        color: var(--ink);
+    }
+
+.dropdown-divider {
+    border-color: var(--line);
+}
+
+/* ---------- Hero ---------- */
+.hero {
+    background: var(--ink);
+    color: var(--on-ink);
+    padding-block: clamp(3rem, 8vw, 6.5rem);
+}
+
+.hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    gap: clamp(2rem, 6vw, 5rem);
+    align-items: center;
+}
+
+.hero-title {
+    font-size: clamp(2.8rem, 7vw, 5.25rem);
+    line-height: 1;
+    color: #fff;
+    margin: 0 0 1.25rem;
+}
+
+.hero-lead {
+    font-size: 1.2rem;
+    max-width: 34rem;
+    color: #CFE0DA;
+    margin-bottom: 2rem;
+}
+
+.hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+}
+
+/* ---------- Menu board (الكارت الوحيد في التصميم) ---------- */
+.board {
+    background: var(--paper);
+    color: var(--ink);
+    border-radius: var(--radius);
+    padding: clamp(1.25rem, 3vw, 2rem);
+    box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.6);
+}
+
+.board-title {
+    font-size: 1.5rem;
+    margin: 0 0 0.75rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 2px solid var(--ink);
+}
+
+.board-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.board-empty {
+    color: var(--muted);
+    margin: 0;
+}
+
+.board-line {
+    display: block;
+    padding: 0.8rem 0;
+    border-bottom: 1px solid var(--line);
+    color: var(--ink);
+    text-decoration: none;
+}
+
+.board-list li:last-child .board-line {
+    border-bottom: 0;
+}
+
+.board-line:hover .leader-name {
+    text-decoration: underline;
+    text-decoration-color: var(--saffron);
+    text-decoration-thickness: 3px;
+    text-underline-offset: 5px;
+}
+
+/* الحركة الوحيدة في الصفحة: الأطباق بتظهر ورا بعض مرة واحدة وقت التحميل */
+.board-line {
+    animation: board-in 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: calc(var(--i, 0) * 80ms + 150ms);
+}
+
+@keyframes board-in {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+}
+
+/* ---------- Dot leader: اسم الطبق ...... السعر ---------- */
+.leader {
+    display: flex;
+    align-items: flex-end;
+    gap: 0.6rem;
+}
+
+.leader-name {
+    font-weight: 600;
+}
+
+.leader-meta {
+    color: var(--muted);
+    font-size: 0.9rem;
+    white-space: nowrap;
+}
+
+.leader-dots {
+    flex: 1 1 auto;
+    min-width: 1.5rem;
+    height: 0;
+    margin-bottom: 0.4em;
+    border-bottom: 2px dotted var(--muted);
+    opacity: 0.5;
+}
+
+.leader-price {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    font-weight: 600;
+}
+
+/* ---------- Sections ---------- */
+.section {
+    padding-block: clamp(3rem, 7vw, 5.5rem);
+}
+
+.section-title {
+    font-size: clamp(1.8rem, 3.4vw, 2.6rem);
+    margin: 0 0 0.5rem;
+}
+
+.section-lead {
+    color: var(--muted);
+    max-width: 38rem;
+    margin-bottom: 2rem;
+}
+
+/* قائمة الأقسام: صفوف بخطوط فاصلة زي صفحة المنيو، مش كروت */
+.course-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 2px solid var(--ink);
+}
+
+.course-link {
+    display: grid;
+    grid-template-columns: minmax(10rem, 1fr) 2fr auto;
+    gap: 1.5rem;
+    align-items: baseline;
+    padding: 1.4rem 0;
+    border-bottom: 1px solid var(--line);
+    color: var(--ink);
+    text-decoration: none;
+}
+
+.course-name {
+    font-family: var(--font-display);
+    font-size: 1.9rem;
+    line-height: 1.1;
+}
+
+.course-desc {
+    color: var(--muted);
+}
+
+.course-count {
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.course-link:hover .course-name {
+    text-decoration: underline;
+    text-decoration-color: var(--saffron);
+    text-decoration-thickness: 3px;
+    text-underline-offset: 6px;
+}
+
+/* ---------- Reservation band ---------- */
+.band {
+    background: var(--ink);
+    color: var(--on-ink);
+    padding-block: clamp(3rem, 6vw, 4.5rem);
+}
+
+.band-grid {
+    display: grid;
+    grid-template-columns: 1.2fr 0.8fr;
+    gap: 2rem 4rem;
+    align-items: center;
+}
+
+.band-title {
+    font-size: clamp(1.8rem, 3.4vw, 2.6rem);
+    color: #fff;
+    margin: 0 0 0.75rem;
+}
+
+.band-text {
+    color: #CFE0DA;
+    max-width: 32rem;
+    margin-bottom: 1.5rem;
+}
+
+.facts {
+    margin: 0;
+}
+
+    .facts > div {
+        display: flex;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 0.75rem 0;
+        border-bottom: 1px solid var(--ink-2);
+    }
+
+    .facts dt {
+        font-weight: 400;
+        color: var(--on-ink-muted);
+    }
+
+    .facts dd {
+        margin: 0;
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+    }
+
+/* ---------- Auth pages ---------- */
+.auth {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    min-height: calc(100vh - var(--header-h));
+}
+
+.auth-aside {
+    background: var(--ink-2);
+    color: var(--on-ink);
+    padding: clamp(2rem, 5vw, 4rem);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.auth-aside-title {
+    font-size: clamp(2rem, 4vw, 3rem);
+    color: #fff;
+    margin: 0 0 1rem;
+}
+
+.auth-aside-text {
+    color: #CFE0DA;
+    max-width: 26rem;
+}
+
+.perks {
+    list-style: none;
+    margin: 1.5rem 0 0;
+    padding: 0;
+    display: grid;
+    gap: 0.75rem;
+}
+
+    .perks li {
+        border-left: 3px solid var(--saffron);
+        padding-left: 0.9rem;
+    }
+
+.auth-panel {
+    display: flex;
+    align-items: center;
+    padding: clamp(2rem, 5vw, 4rem);
+}
+
+.auth-form {
+    width: 100%;
+    max-width: 26rem;
+}
+
+.auth-title {
+    font-size: clamp(2rem, 4vw, 2.75rem);
+    margin: 0 0 0.5rem;
+}
+
+.auth-sub {
+    color: var(--muted);
+    margin-bottom: 1.75rem;
+}
+
+.auth-switch {
+    margin: 1.5rem 0 0;
+    color: var(--muted);
+}
+
+    .auth-switch a {
+        color: var(--ink);
+        font-weight: 600;
+    }
+
+/* ---------- Forms ---------- */
+.field {
+    margin-bottom: 1.15rem;
+}
+
+.form-label {
+    font-weight: 600;
+    margin-bottom: 0.35rem;
+}
+
+.form-text {
+    color: var(--muted);
+}
+
+.form-control {
+    background: var(--paper);
+    color: var(--ink);
+    border: 1.5px solid var(--line);
+    border-radius: var(--radius);
+    padding: 0.7rem 0.9rem;
+}
+
+    .form-control:focus {
+        background: #fff;
+        border-color: var(--ink);
+        box-shadow: 0 0 0 3px rgba(226, 163, 43, 0.45);
+    }
+
+    .form-control:disabled {
+        background: #DFE6E2;
+        color: var(--muted);
+    }
+
+    .form-control.input-validation-error {
+        border-color: var(--pomodoro);
+    }
+/* بعد :focus عشان الأحمر يفضل ظاهر */
+.form-check-input:checked {
+    background-color: var(--ink);
+    border-color: var(--ink);
+}
+
+.form-check-input:focus {
+    border-color: var(--ink);
+    box-shadow: 0 0 0 3px rgba(226, 163, 43, 0.45);
+}
+
+.field-error {
+    display: block;
+    color: var(--pomodoro);
+    font-size: 0.92rem;
+    margin-top: 0.3rem;
+}
+
+.validation-summary-errors {
+    background: #F6E3E0;
+    color: #7D241B;
+    border-left: 4px solid var(--pomodoro);
+    border-radius: var(--radius);
+    padding: 0.8rem 1rem;
+    margin-bottom: 1.25rem;
+}
+
+    .validation-summary-errors ul {
+        margin: 0;
+        padding-left: 1.1rem;
+    }
+
+/* ---------- Generic page + error ---------- */
+.page {
+    padding-block: clamp(2.5rem, 6vw, 4.5rem);
+}
+
+.page-narrow {
+    max-width: 34rem;
+}
+
+.page-title {
+    font-size: clamp(2rem, 4vw, 2.75rem);
+    margin: 0 0 0.5rem;
+}
+
+.notfound {
+    padding-block: clamp(4rem, 10vw, 8rem);
+}
+
+.notfound-title {
+    font-size: clamp(2.4rem, 6vw, 4rem);
+    margin: 0 0 1rem;
+}
+
+.notfound-text {
+    color: var(--muted);
+    max-width: 32rem;
+    margin-bottom: 1.75rem;
+}
+
+.notfound-code {
+    color: var(--muted);
+    font-size: 0.95rem;
+    margin: 2rem 0 0;
+}
+
+/* ---------- Toasts ---------- */
+.toast {
+    background: var(--ink);
+    color: var(--on-ink);
+    border: 0;
+    border-left: 4px solid var(--saffron);
+    border-radius: var(--radius);
+    box-shadow: 0 18px 40px -18px rgba(15, 45, 46, 0.6);
+}
+
+    .toast.toast-error {
+        border-left-color: var(--pomodoro);
+    }
+
+    .toast .btn-close {
+        filter: invert(1) grayscale(100%) brightness(200%);
+    }
+
+/* ---------- Footer ---------- */
+.site-footer {
+    background: var(--ink);
+    color: var(--on-ink-muted);
+    padding-top: 3.5rem;
+}
+
+    .site-footer a {
+        color: var(--on-ink);
+    }
+
+.footer-grid {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr 1fr;
+    gap: 2rem 3rem;
+    padding-bottom: 2.5rem;
+}
+
+.footer-brand {
+    font-family: var(--font-display);
+    font-size: 1.8rem;
+    color: #fff;
+    margin: 0 0 0.4rem;
+}
+
+.footer-heading {
+    font-family: var(--font-body);
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 0;
+    color: var(--on-ink);
+    margin: 0 0 0.6rem;
+}
+
+.footer-base {
+    border-top: 1px solid var(--ink-2);
+    padding-block: 1.25rem;
+    font-size: 0.92rem;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 991.98px) {
+    .hero-grid, .band-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .site-header .nav-link.active {
+        box-shadow: none;
+        text-decoration: underline;
+        text-decoration-color: var(--saffron);
+        text-decoration-thickness: 3px;
+        text-underline-offset: 6px;
+    }
+}
+
+@media (max-width: 767.98px) {
+    .course-link {
+        grid-template-columns: 1fr auto;
+        gap: 0.35rem 1rem;
+    }
+
+    .course-count {
+        grid-column: 2;
+        grid-row: 1;
+    }
+
+    .course-desc {
+        grid-column: 1 / -1;
+        grid-row: 2;
+    }
+
+    .footer-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .auth {
+        grid-template-columns: 1fr;
+        min-height: 0;
+    }
+
+    .auth-aside .perks {
+        display: none;
+    }
+}
+
+/* احترام إعداد "تقليل الحركة" عند المستخدم */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+        scroll-behavior: auto !important;
+    }
+}
+/* =========================================================
+   Menu, details, cart, reviews
+   ========================================================= */
+
+/* ---------- Menu tools ---------- */
+.menu-tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-bottom: 1.5rem;
+}
+
+.menu-tools-search {
+    flex: 1 1 16rem;
+}
+
+.menu-tools-sort {
+    flex: 0 1 14rem;
+}
+
+.form-select {
+    background-color: var(--paper);
+    border: 1.5px solid var(--line);
+    border-radius: var(--radius);
+    padding: 0.7rem 2.25rem 0.7rem 0.9rem;
+    color: var(--ink);
+}
+
+    .form-select:focus {
+        border-color: var(--ink);
+        box-shadow: 0 0 0 3px rgba(226, 163, 43, 0.45);
+    }
+
+.course-tabs {
+    display: flex;
+    gap: 0.25rem 1.5rem;
+    overflow-x: auto;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 0.5rem;
+}
+
+.course-tab {
+    padding: 0.7rem 0;
+    margin-bottom: -1px;
+    white-space: nowrap;
+    color: var(--muted);
+    text-decoration: none;
+    border-bottom: 3px solid transparent;
+}
+
+    .course-tab:hover {
+        color: var(--ink);
+    }
+
+    .course-tab.active {
+        color: var(--ink);
+        font-weight: 600;
+        border-bottom-color: var(--saffron);
+    }
+
+.course-heading {
+    font-size: 1.6rem;
+    margin: 2.5rem 0 0;
+    padding-bottom: 0.6rem;
+    border-bottom: 2px solid var(--ink);
+}
+
+.empty {
+    padding-block: 2rem;
+}
+
+/* ---------- Dish rows ---------- */
+.dish-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.dish {
+    display: flex;
+    gap: 1.25rem;
+    padding: 1.25rem 0;
+    border-bottom: 1px solid var(--line);
+}
+
+.dish-thumb {
+    width: 96px;
+    height: 96px;
+    object-fit: cover;
+    border-radius: var(--radius);
+    flex: none;
+}
+
+.dish-body {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.dish-link {
+    display: block;
+    color: var(--ink);
+    text-decoration: none;
+}
+
+.dish .leader-name {
+    font-family: var(--font-display);
+    font-size: 1.35rem;
+    font-weight: 400;
+    line-height: 1.2;
+}
+
+.dish .leader-price {
+    font-size: 1.1rem;
+}
+
+.dish-link:hover .leader-name {
+    text-decoration: underline;
+    text-decoration-color: var(--saffron);
+    text-decoration-thickness: 3px;
+    text-underline-offset: 5px;
+}
+
+.dish-desc {
+    color: var(--muted);
+    max-width: 42rem;
+    margin: 0.3rem 0 0.9rem;
+}
+
+.dish-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1rem;
+}
+
+.dish-rating {
+    color: var(--muted);
+    font-size: 0.95rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.dish-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-left: auto;
+}
+
+.dish-off .leader-name, .dish-off .leader-price {
+    color: var(--muted);
+}
+
+.dish-unavailable {
+    color: var(--muted);
+    font-style: italic;
+    margin: 0;
+}
+
+/* زرار القلب */
+.icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--ink);
+    border: 1.5px solid var(--line);
+}
+
+    .icon-btn svg {
+        fill: none;
+    }
+
+    .icon-btn:hover {
+        border-color: var(--ink);
+    }
+
+    .icon-btn[aria-pressed="true"] {
+        color: var(--pomodoro);
+        border-color: var(--pomodoro);
+    }
+
+        .icon-btn[aria-pressed="true"] svg {
+            fill: currentColor;
+        }
+
+/* ---------- Pager ---------- */
+.pager {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    margin-top: 2.5rem;
+}
+
+    .pager a, .pager span {
+        min-width: 44px;
+        height: 44px;
+        padding: 0 0.9rem;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border: 1.5px solid var(--line);
+        border-radius: var(--radius);
+        color: var(--ink);
+        text-decoration: none;
+        font-variant-numeric: tabular-nums;
+    }
+
+        .pager a:hover {
+            border-color: var(--ink);
+        }
+
+    .pager [aria-current="page"] {
+        background: var(--ink);
+        border-color: var(--ink);
+        color: var(--on-ink);
+    }
+
+/* ---------- Details ---------- */
+.crumbs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    list-style: none;
+    margin: 0 0 1.5rem;
+    padding: 0;
+    color: var(--muted);
+}
+
+    .crumbs li + li::before {
+        content: "/";
+        margin-right: 0.4rem;
+    }
+
+    .crumbs a {
+        color: var(--muted);
+    }
+
+.detail {
+    display: grid;
+    gap: 2rem 4rem;
+    grid-template-columns: minmax(0, 40rem);
+}
+
+.detail-with-photo {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    align-items: start;
+}
+
+.detail-title {
+    font-size: clamp(2.2rem, 5vw, 3.5rem);
+    margin: 0 0 0.5rem;
+}
+
+.detail-price {
+    font-size: 1.6rem;
+    font-variant-numeric: tabular-nums;
+    margin: 0 0 0.75rem;
+}
+
+.detail-rating {
+    color: var(--muted);
+}
+
+    .detail-rating a {
+        color: var(--ink);
+    }
+
+.detail-desc {
+    font-size: 1.15rem;
+    max-width: 36rem;
+}
+
+.detail-sub {
+    font-size: 1.25rem;
+    margin: 1.75rem 0 0.4rem;
+}
+
+.detail-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 2rem;
+}
+
+.detail-add {
+    display: flex;
+    gap: 0.75rem;
+}
+
+.qty-input {
+    width: 5.5rem;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+}
+
+.detail-photo {
+    width: 100%;
+    max-height: 28rem;
+    object-fit: cover;
+    border-radius: var(--radius);
+}
+
+/* ---------- Reviews ---------- */
+.reviews {
+    margin-top: clamp(3rem, 7vw, 5rem);
+    max-width: 40rem;
+}
+
+.review-list {
+    list-style: none;
+    margin: 1rem 0 2rem;
+    padding: 0;
+    border-top: 2px solid var(--ink);
+}
+
+.review {
+    padding: 1.1rem 0;
+    border-bottom: 1px solid var(--line);
+}
+
+.review-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 0.75rem;
+    margin: 0;
+}
+
+.stars {
+    color: #9A6A08;
+    letter-spacing: 0.08em;
+}
+/* ذهبي غامق: تباينه كافي على الخلفية الفاتحة */
+.review-date {
+    color: var(--muted);
+    font-size: 0.92rem;
+    margin-left: auto;
+}
+
+.review-text {
+    margin: 0.4rem 0 0;
+    max-width: 36rem;
+}
+
+.review-form {
+    margin-top: 2rem;
+}
+
+.rating-input {
+    border: 0;
+    padding: 0;
+    margin: 0 0 1rem;
+}
+
+    .rating-input legend {
+        float: none;
+        padding: 0;
+    }
+
+.stars-input {
+    display: inline-flex;
+    flex-direction: row-reverse;
+    justify-content: flex-end;
+}
+    /* ترتيب عكسي */
+    .stars-input input {
+        position: absolute;
+        opacity: 0;
+        width: 1px;
+        height: 1px;
+    }
+
+    .stars-input label {
+        font-size: 2rem;
+        line-height: 1;
+        padding: 0.15rem 0.2rem;
+        color: #7C928C;
+        cursor: pointer;
+    }
+
+        .stars-input input:checked ~ label,
+        .stars-input label:hover,
+        .stars-input label:hover ~ label {
+            color: #9A6A08;
+        }
+    /* بيلوّن النجمة وكل اللي بعدها في الـ DOM (يعني اللي قبلها بصرياً) */
+    .stars-input input:focus-visible + label {
+        outline: 3px solid var(--ink);
+        outline-offset: 2px;
+        border-radius: 4px;
+    }
+
+/* ---------- Cart ---------- */
+.cart-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 21rem;
+    gap: 2rem 4rem;
+    align-items: start;
+}
+
+.cart-lines {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 2px solid var(--ink);
+}
+
+.cart-line {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto 6.5rem;
+    gap: 0.5rem 1.25rem;
+    align-items: center;
+    padding: 1.2rem 0;
+    border-bottom: 1px solid var(--line);
+}
+
+.cart-line-main {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.cart-line-name {
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    color: var(--ink);
+    text-decoration: none;
+}
+
+    .cart-line-name:hover {
+        text-decoration: underline;
+        text-decoration-color: var(--saffron);
+        text-decoration-thickness: 3px;
+        text-underline-offset: 5px;
+    }
+
+.cart-line-unit {
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+}
+
+.cart-line-total {
+    margin: 0;
+    text-align: right;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.cart-line-remove {
+    grid-column: 1 / -1;
+}
+
+.link-btn {
+    background: none;
+    border: 0;
+    padding: 0.25rem 0;
+    color: var(--muted);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+}
+
+    .link-btn:hover {
+        color: var(--pomodoro);
+    }
+
+.stepper {
+    display: inline-flex;
+    align-items: center;
+    border: 1.5px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--paper);
+}
+
+    .stepper form {
+        display: flex;
+    }
+
+.stepper-btn {
+    width: 44px;
+    height: 44px;
+    border: 0;
+    background: transparent;
+    color: var(--ink);
+    font-size: 1.25rem;
+    border-radius: var(--radius);
+}
+
+    .stepper-btn:hover:not(:disabled) {
+        background: var(--oyster);
+    }
+
+    .stepper-btn:disabled {
+        color: var(--line);
+        cursor: not-allowed;
+    }
+
+.stepper-value {
+    min-width: 2.25rem;
+    text-align: center;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+/* الملخص بشكل إيصال */
+.receipt {
+    border-top: 2px solid var(--ink);
+    border-bottom: 2px solid var(--ink);
+    padding: 1.25rem 0 1.5rem;
+    position: sticky;
+    top: calc(var(--header-h) + 1.5rem);
+}
+
+.receipt-title {
+    font-size: 1.5rem;
+    margin: 0 0 1rem;
+}
+
+.receipt .leader {
+    padding: 0.3rem 0;
+}
+
+.receipt-total {
+    font-size: 1.2rem;
+    font-weight: 700;
+    padding-top: 0.6rem;
+}
+
+.receipt-note {
+    color: var(--muted);
+    font-size: 0.95rem;
+    margin: 1rem 0 1.25rem;
+}
+
+.receipt-back {
+    display: block;
+    margin-top: 1rem;
+    text-align: center;
+    color: var(--ink);
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 991.98px) {
+    .cart-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .receipt {
+        position: static;
+    }
+
+    .detail-with-photo {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .dish {
+        gap: 0.9rem;
+    }
+
+    .dish-thumb {
+        width: 72px;
+        height: 72px;
+    }
+
+    .cart-line {
+        grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    .cart-line-total {
+        grid-column: 2;
+        grid-row: 1;
+    }
+
+    .stepper {
+        grid-column: 1;
+    }
+}
+
+/* =========================================================
+   Checkout, orders, tracker
+   ========================================================= */
+
+/* ---------- Checkout ---------- */
+.checkout-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 22rem;
+    gap: 2rem 4rem;
+    align-items: start;
+}
+
+.checkout-fields {
+    max-width: 36rem;
+}
+
+    .checkout-fields fieldset {
+        border: 0;
+        padding: 0;
+        margin: 0 0 1.5rem;
+        min-width: 0;
+    }
+
+    .checkout-fields legend {
+        float: none;
+        padding: 0;
+        margin-bottom: 0.35rem;
+        font-size: 1rem;
+        font-weight: 600;
+    }
+
+/* خيارات الدفع: صفوف بخطوط فاصلة، مش كروت */
+.choice {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.8rem;
+    padding: 0.9rem 0;
+    border-bottom: 1px solid var(--line);
+    cursor: pointer;
+}
+
+    .choice:first-of-type {
+        border-top: 1px solid var(--line);
+    }
+
+    .choice input {
+        flex: none;
+        width: 1.1rem;
+        height: 1.1rem;
+        margin-top: 0.3rem;
+        accent-color: var(--ink);
+    }
+
+    .choice small {
+        display: block;
+        color: var(--muted);
+    }
+
+    .choice.is-disabled {
+        color: var(--muted);
+        cursor: not-allowed;
+    }
+
+.promo {
+    display: flex;
+    gap: 0.5rem;
+}
+
+    .promo .form-control {
+        flex: 1 1 auto;
+        text-transform: uppercase;
+    }
+
+.promo-ok {
+    color: #1F6B4A;
+}
+
+.receipt-lines {
+    list-style: none;
+    margin: 0 0 0.75rem;
+    padding: 0;
+}
+
+    .receipt-lines li {
+        padding: 0.3rem 0;
+    }
+
+.receipt-discount {
+    color: #1F6B4A;
+    padding: 0.3rem 0;
+}
+
+.btn-ghost-ink { /* زرار بإطار للخلفيات الفاتحة */
+    --bs-btn-color: var(--ink);
+    --bs-btn-bg: transparent;
+    --bs-btn-border-color: var(--ink);
+    --bs-btn-hover-color: var(--on-ink);
+    --bs-btn-hover-bg: var(--ink);
+    --bs-btn-hover-border-color: var(--ink);
+    --bs-btn-active-color: var(--on-ink);
+    --bs-btn-active-bg: var(--ink);
+    --bs-btn-active-border-color: var(--ink);
+    --bs-btn-focus-shadow-rgb: 15, 45, 46;
+}
+
+/* ---------- Orders list ---------- */
+.order-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 2px solid var(--ink);
+}
+
+.order-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: 0.25rem 1.5rem;
+    align-items: center;
+    padding: 1.1rem 0;
+    border-bottom: 1px solid var(--line);
+    color: var(--ink);
+    text-decoration: none;
+}
+
+.order-number {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 1.2rem;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+}
+
+.order-date {
+    color: var(--muted);
+    font-size: 0.95rem;
+}
+
+.order-total {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    min-width: 6rem;
+}
+
+.order-row:hover .order-number {
+    text-decoration: underline;
+    text-decoration-color: var(--saffron);
+    text-decoration-thickness: 3px;
+    text-underline-offset: 5px;
+}
+
+/* الحالة: نقطة ملونة + نص دايماً، فالمعنى مش معتمد على اللون لوحده */
+.status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    white-space: nowrap;
+}
+
+    .status::before {
+        content: "";
+        width: 0.6rem;
+        height: 0.6rem;
+        border-radius: 50%;
+        background: #D9962B;
+    }
+
+.status-Delivered::before {
+    background: var(--ink);
+}
+
+.status-Cancelled::before {
+    background: var(--pomodoro);
+}
+
+/* ---------- Order details ---------- */
+.order-meta {
+    color: var(--muted);
+    margin-bottom: 1.5rem;
+    overflow-wrap: anywhere;
+}
+
+.order-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 22rem;
+    gap: 2rem 4rem;
+    align-items: start;
+    margin-top: 2rem;
+}
+
+.order-section-title {
+    font-size: 1.4rem;
+    margin: 0 0 0.75rem;
+    padding-bottom: 0.6rem;
+    border-bottom: 2px solid var(--ink);
+}
+
+.order-lines {
+    list-style: none;
+    margin: 0 0 1rem;
+    padding: 0;
+}
+
+    .order-lines li {
+        padding: 0.35rem 0;
+    }
+
+.order-rate {
+    margin-top: 2rem;
+}
+
+.info-list {
+    margin: 0;
+}
+
+    .info-list > div {
+        padding: 0.6rem 0;
+        border-bottom: 1px solid var(--line);
+    }
+
+    .info-list dt {
+        font-weight: 400;
+        color: var(--muted);
+        font-size: 0.95rem;
+    }
+
+    .info-list dd {
+        margin: 0;
+        overflow-wrap: anywhere;
+    }
+
+.order-actions {
+    display: grid;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+}
+
+.banner {
+    border-left: 4px solid var(--pomodoro);
+    background: #F6E3E0;
+    color: #7D241B;
+    padding: 0.9rem 1rem;
+    border-radius: var(--radius);
+}
+
+.tracker-message {
+    font-size: 1.15rem;
+    margin: 0.5rem 0 0;
+}
+
+/* ---------- Tracker: 4 خطوات فعلاً متسلسلة ---------- */
+.tracker {
+    list-style: none;
+    margin: 1.5rem 0 1rem;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    counter-reset: step;
+}
+
+.tracker-step {
+    position: relative;
+    padding-top: 2.4rem;
+    color: var(--muted);
+    font-weight: 500;
+    counter-increment: step;
+}
+
+    .tracker-step::before { /* الدايرة */
+        content: counter(step);
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 1.75rem;
+        height: 1.75rem;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: 2px solid var(--line);
+        background: var(--paper);
+        font-size: 0.85rem;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .tracker-step::after { /* الخط الواصل للخطوة اللي بعدها */
+        content: "";
+        position: absolute;
+        top: 0.85rem;
+        left: 2.1rem;
+        right: 0.4rem;
+        height: 2px;
+        background: var(--line);
+    }
+
+    .tracker-step:last-child::after {
+        display: none;
+    }
+
+    .tracker-step.is-done {
+        color: var(--ink);
+    }
+
+        .tracker-step.is-done::before {
+            content: "\2713";
+            background: var(--ink);
+            border-color: var(--ink);
+            color: var(--on-ink);
+        }
+
+        .tracker-step.is-done::after {
+            background: var(--ink);
+        }
+
+    .tracker-step.is-current {
+        color: var(--ink);
+        font-weight: 700;
+    }
+
+        .tracker-step.is-current::before {
+            background: var(--saffron);
+            border-color: var(--saffron);
+            color: var(--ink);
+        }
+
+@media (max-width: 991.98px) {
+    .checkout-grid, .order-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .order-row {
+        grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+        .order-status, .order-row .status {
+            grid-column: 1;
+            grid-row: 2;
+        }
+
+    .order-total {
+        grid-column: 2;
+        grid-row: 1 / span 2;
+    }
+
+    .tracker {
+        grid-template-columns: 1fr;
+    }
+
+    .tracker-step {
+        padding: 0 0 1.6rem 2.6rem;
+        min-height: 1.75rem;
+    }
+
+        .tracker-step::after {
+            top: 1.9rem;
+            bottom: 0.1rem;
+            left: 0.85rem;
+            right: auto;
+            width: 2px;
+            height: auto;
+        }
+}
+
+.toast-link {
+    color: var(--on-ink);
+    font-weight: 600;
+    text-decoration: underline;
+}
+
+/* =========================================================
+   Reservations
+   ========================================================= */
+.status-Confirmed::before {
+    background: var(--ink);
+}
+
+.status-Rejected::before {
+    background: var(--pomodoro);
+}
+
+.field-row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0 1rem;
+}
+
+@media (max-width: 575.98px) {
+    .field-row {
+        grid-template-columns: 1fr;
+    }
+}
+
+.booking-list {
+    list-style: none;
+    margin: 0 0 2.5rem;
+    padding: 0;
+    border-top: 2px solid var(--ink);
+}
+
+.booking {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: 0.5rem 1.5rem;
+    align-items: center;
+    padding: 1.1rem 0;
+    border-bottom: 1px solid var(--line);
+}
+
+.booking-when {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 1.2rem;
+    line-height: 1.25;
+}
+
+.booking-meta {
+    color: var(--muted);
+}
+
+.booking-note {
+    grid-column: 1 / -1;
+    margin: 0;
+    color: var(--muted);
+}
+
+@media (max-width: 575.98px) {
+    .booking {
+        grid-template-columns: 1fr;
+    }
+}

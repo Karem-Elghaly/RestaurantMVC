@@ -1,0 +1,402 @@
+﻿
+/* =========================================================
+   Admin: بيستخدم نفس الـ Tokens بتاعة site.css
+   ========================================================= */
+
+.admin-shell {
+    display: grid;
+    grid-template-columns: 15rem minmax(0, 1fr);
+    min-height: 100vh;
+}
+
+/* ---------- القائمة الجانبية ---------- */
+.admin-nav {
+    --focus: var(--saffron);
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    padding: 1.5rem 1rem;
+    background: var(--ink);
+    color: var(--on-ink);
+}
+
+.admin-brand {
+    font-family: var(--font-display);
+    font-size: 1.6rem;
+    line-height: 1;
+    color: var(--on-ink);
+    text-decoration: none;
+    padding-inline: 0.75rem;
+}
+
+    .admin-brand:hover {
+        color: #fff;
+    }
+
+.admin-sub {
+    margin: 0.35rem 0 0;
+    padding-inline: 0.75rem;
+    color: var(--on-ink-muted);
+    font-size: 0.92rem;
+}
+
+.admin-links {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.15rem;
+}
+
+.admin-link {
+    display: block;
+    padding: 0.6rem 0.75rem;
+    border-radius: var(--radius);
+    color: var(--on-ink);
+    text-decoration: none;
+}
+
+    .admin-link:hover {
+        background: var(--ink-2);
+        color: #fff;
+    }
+
+    .admin-link.active {
+        background: var(--ink-2);
+        color: #fff;
+        box-shadow: inset 3px 0 0 var(--saffron);
+    }
+
+.admin-nav-foot {
+    margin-top: auto;
+    padding: 1rem 0.75rem 0;
+    border-top: 1px solid var(--ink-2);
+    font-size: 0.92rem;
+    color: var(--on-ink-muted);
+    overflow-wrap: anywhere;
+}
+
+    .admin-nav-foot a {
+        color: var(--on-ink);
+    }
+
+.link-btn-light {
+    background: none;
+    border: 0;
+    padding: 0;
+    color: var(--on-ink);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+}
+
+/* ---------- المحتوى ---------- */
+.admin-main {
+    padding: clamp(1.25rem, 3vw, 2.5rem);
+    min-width: 0;
+}
+
+.admin-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1.5rem;
+    margin-bottom: 1.5rem;
+}
+
+.admin-title {
+    font-size: clamp(1.8rem, 3vw, 2.4rem);
+    margin: 0;
+}
+
+.admin-section {
+    font-size: 1.4rem;
+    margin: 2.5rem 0 0.75rem;
+    padding-bottom: 0.6rem;
+    border-bottom: 2px solid var(--ink);
+}
+
+.muted {
+    color: var(--muted);
+}
+
+/* ---------- الدفتر: أرقام اللوحة ---------- */
+.ledger {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+    margin: 0 0 2.5rem;
+    border-top: 2px solid var(--ink);
+    border-bottom: 1px solid var(--line);
+}
+
+    .ledger > div {
+        padding: 1rem 1.25rem 1.1rem 0;
+    }
+
+        .ledger > div + div {
+            padding-left: 1.25rem;
+            border-left: 1px solid var(--line);
+        }
+
+    .ledger dt {
+        font-weight: 400;
+        color: var(--muted);
+        font-size: 0.95rem;
+    }
+
+    .ledger dd {
+        margin: 0;
+        font-family: var(--font-display);
+        font-size: clamp(1.6rem, 3vw, 2.2rem);
+        line-height: 1.15;
+        font-variant-numeric: tabular-nums;
+    }
+
+        .ledger dd a {
+            color: var(--ink);
+        }
+
+/* ---------- الرسم البياني والأكثر مبيعاً ---------- */
+.dash-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+    gap: 2rem 3rem;
+    align-items: start;
+}
+
+.chart-box {
+    position: relative;
+    height: 18rem;
+}
+
+.top-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.top-item {
+    padding: 0.65rem 0;
+    border-bottom: 1px solid var(--line);
+}
+
+.top-bar {
+    height: 6px;
+    margin-top: 0.4rem;
+    border-radius: 3px;
+    background: var(--saffron);
+    width: calc(var(--w, 0) * 1%);
+}
+
+/* العرض نسبة من أكثر صنف مبيعاً */
+.table-fallback summary {
+    cursor: pointer;
+    margin-top: 0.75rem;
+    color: var(--muted);
+}
+
+/* ---------- الجداول ---------- */
+.table-wrap {
+    overflow-x: auto;
+    border-top: 2px solid var(--ink);
+}
+
+.admin-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+}
+
+    .admin-table th {
+        text-align: left;
+        font-weight: 600;
+        font-size: 0.92rem;
+        color: var(--muted);
+        padding: 0.75rem 0.75rem 0.75rem 0;
+        border-bottom: 1px solid var(--line);
+        white-space: nowrap;
+    }
+
+    .admin-table td {
+        padding: 0.85rem 0.75rem 0.85rem 0;
+        border-bottom: 1px solid var(--line);
+        vertical-align: middle;
+    }
+
+    .admin-table .num {
+        text-align: right;
+    }
+
+    .admin-table a.row-link {
+        color: var(--ink);
+        font-weight: 600;
+    }
+
+.row-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+    .row-actions form {
+        display: inline-flex;
+    }
+
+.thumb-sm {
+    width: 44px;
+    height: 44px;
+    object-fit: cover;
+    border-radius: 6px;
+    background: var(--line);
+    display: block;
+}
+
+.thumb-empty {
+    width: 44px;
+    height: 44px;
+    border-radius: 6px;
+    background: var(--line);
+}
+
+.cell-name {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+/* ---------- الفورم ---------- */
+.form-narrow {
+    max-width: 40rem;
+}
+
+.check {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-bottom: 1.15rem;
+}
+
+    .check input {
+        width: 1.1rem;
+        height: 1.1rem;
+        accent-color: var(--ink);
+    }
+
+.image-current {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 0.75rem;
+}
+
+.img-preview {
+    width: 9rem;
+    height: 9rem;
+    object-fit: cover;
+    border-radius: var(--radius);
+}
+
+.form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+}
+
+/* ---------- أزرار وتنبيهات ---------- */
+.btn-danger-soft {
+    --bs-btn-color: var(--pomodoro);
+    --bs-btn-bg: transparent;
+    --bs-btn-border-color: var(--pomodoro);
+    --bs-btn-hover-color: #fff;
+    --bs-btn-hover-bg: var(--pomodoro);
+    --bs-btn-hover-border-color: var(--pomodoro);
+    --bs-btn-active-color: #fff;
+    --bs-btn-active-bg: #8F2C22;
+    --bs-btn-active-border-color: #8F2C22;
+    --bs-btn-focus-shadow-rgb: 179, 57, 45;
+}
+
+/* تنبيه حيادي بدلاً من اللون الأصفر */
+.banner-info {
+    border-left-color: var(--ink);
+    background: #E4E0D8;
+    color: var(--ink);
+}
+
+.pill {
+    display: inline-block;
+    padding: 0.15rem 0.6rem;
+    border-radius: 999px;
+    border: 1.5px solid var(--line);
+    font-size: 0.9rem;
+    white-space: nowrap;
+}
+
+.pill-on {
+    border-color: var(--ink);
+}
+
+.pill-off {
+    color: var(--muted);
+}
+
+/* ---------- التجاوب مع الشاشات الصغيرة ---------- */
+@media (max-width: 991.98px) {
+    .admin-shell {
+        grid-template-columns: 1fr;
+    }
+
+    .admin-nav {
+        position: static;
+        height: auto;
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.75rem 1.5rem;
+        padding: 0.75rem 1rem;
+    }
+
+    .admin-links {
+        display: flex;
+        overflow-x: auto;
+        order: 3;
+        width: 100%;
+    }
+
+    .admin-link {
+        white-space: nowrap;
+    }
+
+    .admin-nav-foot {
+        margin: 0 0 0 auto;
+        padding: 0;
+        border: 0;
+        text-align: right;
+    }
+
+        .admin-nav-foot p {
+            display: none;
+        }
+
+    .dash-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.role-form {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+    .role-form .form-select {
+        padding-block: 0.4rem;
+        min-width: 8.5rem;
+    }

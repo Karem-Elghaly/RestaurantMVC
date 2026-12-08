@@ -1,0 +1,45 @@
+@model ProfileViewModel
+@{
+    ViewData["Title"] = "Your profile";
+}
+
+<div class="container page">
+    <div class="page-narrow">
+        <h1 class="page-title">Your profile</h1>
+        <p class="auth-sub">These details fill in your checkout automatically.</p>
+
+        <form asp-action="Profile" method="post" novalidate>
+            <div asp-validation-summary="ModelOnly" role="alert"></div>
+
+            <div class="field">
+                <label class="form-label" for="profile-email">Email</label>
+                <input id="profile-email" class="form-control" value="@Model.Email" disabled />
+                <div class="form-text">Your email is your sign-in name, so it can't be changed here.</div>
+            </div>
+
+            <div class="field">
+                <label asp-for="FullName" class="form-label"></label>
+                <input asp-for="FullName" class="form-control" autocomplete="name" />
+                <span asp-validation-for="FullName" class="field-error"></span>
+            </div>
+
+            <div class="field">
+                <label asp-for="PhoneNumber" class="form-label"></label>
+                <input asp-for="PhoneNumber" class="form-control" type="tel" autocomplete="tel" />
+                <span asp-validation-for="PhoneNumber" class="field-error"></span>
+            </div>
+
+            <div class="field">
+                <label asp-for="Address" class="form-label"></label>
+                <textarea asp-for="Address" class="form-control" rows="3" autocomplete="street-address"></textarea>
+                <span asp-validation-for="Address" class="field-error"></span>
+            </div>
+
+            <button type="submit" class="btn btn-ink btn-lg">Save changes</button>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
